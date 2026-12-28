@@ -54,14 +54,14 @@ const Navbar = () => {
               <span className="w-9 h-9 rounded-xl bg-store-forest text-white flex items-center justify-center shadow-sm group-hover:bg-store-forest-dark transition-colors">
                 <BrandLeafIcon className="w-5 h-5 text-[#FFD2B8]" />
               </span>
-              <div className="leading-none">
+              <span className="block leading-none">
                 <span className="block text-base sm:text-lg font-extrabold tracking-tight text-store-ink">
                   {STORE_CONFIG.brandName}
                 </span>
                 <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-widest text-store-forest">
                   Wellness Store
                 </span>
-              </div>
+              </span>
             </Link>
           </div>
 

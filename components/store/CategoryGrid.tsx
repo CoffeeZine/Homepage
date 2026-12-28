@@ -71,7 +71,7 @@ const CategoryGrid = ({
                     : "border-store-border/80 hover:border-store-forest/40 hover:shadow-sm"
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
+                <span className="flex items-start justify-between gap-2 w-full">
                   <span
                     className={`text-xs font-semibold px-2.5 py-1 rounded-full bg-white/80 ${col.accentText}`}
                   >
@@ -86,17 +86,17 @@ const CategoryGrid = ({
                     imagePath={col.imagePath}
                     className="w-20 h-20 group-hover:scale-105 transition-transform"
                   />
-                </div>
+                </span>
 
-                <div className="mt-4">
-                  <h3 className="text-lg font-bold text-store-ink flex items-center justify-between">
+                <span className="block mt-4 w-full">
+                  <span className="text-lg font-bold text-store-ink flex items-center justify-between">
                     <span>{col.title}</span>
                     <ArrowRightIcon className="w-4 h-4 text-store-muted group-hover:translate-x-1 group-hover:text-store-ink transition-all" />
-                  </h3>
-                  <p className="text-xs sm:text-sm text-store-muted mt-1 leading-relaxed">
+                  </span>
+                  <span className="block text-xs sm:text-sm text-store-muted mt-1 leading-relaxed">
                     {col.subtitle}
-                  </p>
-                </div>
+                  </span>
+                </span>
               </button>
             );
           })}
