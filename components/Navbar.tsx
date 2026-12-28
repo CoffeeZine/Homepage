@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { NavLinks } from "../constant";
 import { STORE_CONFIG } from "../data/storeData";
+import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import {
   BagIcon,
@@ -17,8 +18,15 @@ import SearchModal from "./store/SearchModal";
 
 const Navbar = () => {
   const { totalItems, openCart } = useCart();
+  const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+
+  const userInitial = (
+    user?.displayName?.[0] ||
+    user?.email?.[0] ||
+    ""
+  ).toUpperCase();
 
   return (
     <>
@@ -85,13 +93,29 @@ const Navbar = () => {
               </span>
             </button>
 
-            <Link
-              href="/login"
-              aria-label="Account login"
-              className="p-2 rounded-full text-store-ink hover:bg-store-cream transition-colors"
-            >
-              <UserIcon className="w-5 h-5" />
-            </Link>
+            {user ? (
+              <Link
+                href="/account"
+                aria-label="Customer account"
+                className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full hover:bg-store-cream transition-colors"
+              >
+                <span className="w-7 h-7 rounded-full bg-store-forest text-white text-xs font-bold flex items-center justify-center">
+                  {userInitial || "U"}
+                </span>
+                <span className="hidden md:inline text-xs font-semibold text-store-ink max-w-[96px] truncate">
+                  {user.displayName || "Account"}
+                </span>
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                aria-label="Account login"
+                className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-full text-store-ink hover:bg-store-cream transition-colors text-xs font-semibold"
+              >
+                <UserIcon className="w-5 h-5" />
+                <span className="hidden md:inline">Sign in</span>
+              </Link>
+            )}
 
             <button
               type="button"
@@ -123,6 +147,13 @@ const Navbar = () => {
                 {link.text}
               </Link>
             ))}
+            <Link
+              href={user ? "/account" : "/login"}
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2.5 rounded-xl text-sm font-semibold text-store-forest bg-store-sage/60"
+            >
+              {user ? "My Account" : "Sign In / Create Account"}
+            </Link>
           </div>
         )}
       </header>

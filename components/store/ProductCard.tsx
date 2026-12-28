@@ -3,7 +3,8 @@
 import React from "react";
 import { ProductItem, STORE_CONFIG } from "../../data/storeData";
 import { useCart } from "../../context/CartContext";
-import { PlusIcon, ProductPackagingArtwork, StarIcon } from "./Icons";
+import { PlusIcon, StarIcon } from "./Icons";
+import ProductVisual from "./ProductVisual";
 
 interface ProductCardProps {
   product: ProductItem;
@@ -36,10 +37,13 @@ const ProductCard = ({ product, onQuickView }: ProductCardProps) => {
           </span>
         )}
 
-        <ProductPackagingArtwork
+        <ProductVisual
           packagingType={product.packagingType}
           accentColor={product.accentColor}
           brand={product.brand}
+          alt={product.name}
+          imageUrl={product.imageUrl}
+          imagePath={product.imagePath}
           className="w-32 h-32 group-hover:scale-105 transition-transform duration-300"
         />
 

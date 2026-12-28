@@ -15,6 +15,8 @@ export interface CartItem {
   packagingType: ProductItem["packagingType"];
   accentColor: string;
   surfaceColor: string;
+  imageUrl?: string;
+  imagePath?: string;
 }
 
 interface CartContextValue {
@@ -93,6 +95,8 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
           packagingType: product.packagingType,
           accentColor: product.accentColor,
           surfaceColor: product.surfaceColor,
+          imageUrl: product.imageUrl,
+          imagePath: product.imagePath,
         },
       ];
     });

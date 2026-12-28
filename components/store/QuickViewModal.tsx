@@ -8,9 +8,9 @@ import {
   CloseIcon,
   MinusIcon,
   PlusIcon,
-  ProductPackagingArtwork,
   StarIcon,
 } from "./Icons";
+import ProductVisual from "./ProductVisual";
 
 interface QuickViewModalProps {
   product: ProductItem | null;
@@ -62,10 +62,13 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
           className="p-8 flex flex-col items-center justify-center min-h-[260px]"
           style={{ backgroundColor: product.surfaceColor }}
         >
-          <ProductPackagingArtwork
+          <ProductVisual
             packagingType={product.packagingType}
             accentColor={product.accentColor}
             brand={product.brand}
+            alt={product.name}
+            imageUrl={product.imageUrl}
+            imagePath={product.imagePath}
             className="w-44 h-44"
           />
           <div className="mt-4 flex flex-wrap justify-center gap-1.5">

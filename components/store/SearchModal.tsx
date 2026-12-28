@@ -1,14 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { PRODUCTS, ProductItem, STORE_CONFIG } from "../../data/storeData";
 import { useCart } from "../../context/CartContext";
-import {
-  CloseIcon,
-  PlusIcon,
-  ProductPackagingArtwork,
-  SearchIcon,
-} from "./Icons";
+import { fetchStorefrontData } from "../../lib/storefrontFirestore";
+import { CloseIcon, PlusIcon, SearchIcon } from "./Icons";
+import ProductVisual from "./ProductVisual";
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -17,19 +14,31 @@ interface SearchModalProps {
 
 const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
   const [query, setQuery] = useState("");
+  const [catalog, setCatalog] = useState<ProductItem[]>(PRODUCTS);
   const { addItem } = useCart();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    fetchStorefrontData().then((bundle) => {
+      if (active) setCatalog(bundle.products);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return PRODUCTS.slice(0, 5);
-    return PRODUCTS.filter(
+    if (!q) return catalog.slice(0, 5);
+    return catalog.filter(
       (item) =>
         item.name.toLowerCase().includes(q) ||
         item.brand.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q) ||
         item.shortDescription.toLowerCase().includes(q)
     );
-  }, [query]);
+  }, [query, catalog]);
 
   if (!isOpen) return null;
 
@@ -91,10 +100,13 @@ const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
                     className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
                     style={{ backgroundColor: product.surfaceColor }}
                   >
-                    <ProductPackagingArtwork
+                    <ProductVisual
                       packagingType={product.packagingType}
                       accentColor={product.accentColor}
                       brand={product.brand}
+                      alt={product.name}
+                      imageUrl={product.imageUrl}
+                      imagePath={product.imagePath}
                       className="w-10 h-10"
                     />
                   </div>

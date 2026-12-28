@@ -1,15 +1,18 @@
 "use client";
 
 import React from "react";
-import { COLLECTIONS } from "../../data/storeData";
-import { ArrowRightIcon, ProductPackagingArtwork } from "./Icons";
+import { COLLECTIONS, StoreCollection } from "../../data/storeData";
+import { ArrowRightIcon } from "./Icons";
+import ProductVisual from "./ProductVisual";
 
 interface CategoryGridProps {
+  collections?: StoreCollection[];
   activeCategory: string;
   onSelectCategory: (categoryTitle: string) => void;
 }
 
 const CategoryGrid = ({
+  collections = COLLECTIONS,
   activeCategory,
   onSelectCategory,
 }: CategoryGridProps) => {
@@ -51,9 +54,9 @@ const CategoryGrid = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {COLLECTIONS.map((col) => {
+          {collections.map((col) => {
             const isSelected = activeCategory === col.title;
-            const art = iconMapping[col.iconType];
+            const art = iconMapping[col.iconType] || iconMapping.protein;
 
             return (
               <button
@@ -74,10 +77,13 @@ const CategoryGrid = ({
                   >
                     {col.itemCount} items
                   </span>
-                  <ProductPackagingArtwork
+                  <ProductVisual
                     packagingType={art.packaging}
                     accentColor={art.color}
                     brand="SOS"
+                    alt={col.title}
+                    imageUrl={col.imageUrl}
+                    imagePath={col.imagePath}
                     className="w-20 h-20 group-hover:scale-105 transition-transform"
                   />
                 </div>

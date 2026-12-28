@@ -7,6 +7,8 @@ export interface StoreCollection {
   accentBg: string;
   accentText: string;
   iconType: "protein" | "vitamins" | "care" | "bath";
+  imagePath?: string;
+  imageUrl?: string;
 }
 
 export interface ProductItem {
@@ -28,6 +30,8 @@ export interface ProductItem {
   packagingType: "tub" | "bottle" | "pouch" | "jar" | "bar";
   accentColor: string;
   surfaceColor: string;
+  imagePath?: string;
+  imageUrl?: string;
 }
 
 export interface TestimonialItem {

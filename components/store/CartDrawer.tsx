@@ -9,9 +9,9 @@ import {
   CloseIcon,
   MinusIcon,
   PlusIcon,
-  ProductPackagingArtwork,
   TrashIcon,
 } from "./Icons";
+import ProductVisual from "./ProductVisual";
 
 const CartDrawer = () => {
   const {
@@ -151,10 +151,13 @@ const CartDrawer = () => {
                   className="w-20 h-20 rounded-xl flex items-center justify-center shrink-0"
                   style={{ backgroundColor: item.surfaceColor }}
                 >
-                  <ProductPackagingArtwork
+                  <ProductVisual
                     packagingType={item.packagingType}
                     accentColor={item.accentColor}
                     brand={item.brand}
+                    alt={item.name}
+                    imageUrl={item.imageUrl}
+                    imagePath={item.imagePath}
                     className="w-14 h-14"
                   />
                 </div>

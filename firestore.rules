@@ -1,0 +1,241 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: products
+    // Document ID: {productId} (e.g., "prod-1")
+    // Access: Public read; client writes denied (Admin/seed SDK only)
+    // Fields:
+    //   - id: string (required) - product identifier
+    //   - slug: string (required) - URL slug
+    //   - name: string (required) - product display name
+    //   - brand: string (required) - brand name
+    //   - category: string (required) - category display name
+    //   - categorySlug: string (required) - category slug
+    //   - price: number (required, > 0) - current unit price
+    //   - compareAtPrice: number (optional) - original price before discount
+    //   - rating: number (required, 0..5) - aggregate rating
+    //   - reviewCount: number (required, >= 0) - aggregate review count
+    //   - badge: string (optional) - promotional badge
+    //   - shortDescription: string (required) - card summary
+    //   - description: string (required) - full description
+    //   - variants: list<string> (required) - selectable variants
+    //   - highlights: list<string> (required) - key product highlights
+    //   - packagingType: string (required) - packaging format
+    //   - accentColor: string (required) - hex accent color
+    //   - surfaceColor: string (required) - hex surface color
+    //
+    // Collection: collections
+    // Document ID: {collectionId} (e.g., "col-sports")
+    // Access: Public read; client writes denied (Admin/seed SDK only)
+    // Fields:
+    //   - id: string (required) - collection identifier
+    //   - slug: string (required) - URL slug
+    //   - title: string (required) - collection title
+    //   - subtitle: string (required) - collection subtitle
+    //   - itemCount: number (required, >= 0) - item count
+    //   - accentBg: string (required) - Tailwind background class
+    //   - accentText: string (required) - Tailwind text class
+    //   - iconType: string (required) - icon key ("protein"|"vitamins"|"care"|"bath")
+    //
+    // Collection: reviews
+    // Document ID: {reviewId}
+    // Access: Public read (no PII); authenticated create only; client update/delete denied
+    // Fields:
+    //   - userId: string (required, immutable, == request.auth.uid, 1..128 chars) - author UID
+    //   - author: string (required, 1..100 chars) - public reviewer display name
+    //   - productName: string (required, 1..200 chars) - reviewed product name
+    //   - rating: number (required, 1..5) - star rating
+    //   - quote: string (required, 1..1000 chars) - review text
+    //   - location: string (optional, 0..100 chars) - reviewer city/region
+    //   - productId: string (optional, 1..128 chars) - referenced product ID
+    //   - verified: bool (optional, must be false on client create) - verified buyer flag
+    //   - createdAt: timestamp (optional, recent server/client time) - creation timestamp
+    //   - id: string (optional, == reviewId, <= 128 chars) - mirrored document ID
+    //
+    // Collection: users
+    // Document ID: {userId} (must match Firebase Auth UID)
+    // Access: Owner-only read, create, and update (contains PII); client delete denied
+    // Fields:
+    //   - uid: string (required, immutable, == userId, 1..128 chars) - Firebase Auth UID
+    //   - email: string (optional, valid email, <= 254 chars) - user email address (PII)
+    //   - displayName: string (optional, 1..100 chars) - user display name
+    //   - photoURL: string (optional, valid http(s) URL, <= 2048 chars) - avatar URL
+    //   - createdAt: timestamp (optional, immutable after creation, recent on create)
+    //   - updatedAt: timestamp (optional, recent when modified)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the document path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Ensure uid field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate email format
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate URL format (must start with https:// or http://)
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validate that a timestamp is recent (within the last 5 minutes and not in the future)
+    function isRecent(time) {
+      return time is timestamp &&
+        time > request.time - duration.value(5, 'm') &&
+        time <= request.time;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidReview(data, reviewId) {
+      return hasOnlyAllowedFields([
+               'userId',
+               'author',
+               'productName',
+               'rating',
+               'quote',
+               'location',
+               'productId',
+               'verified',
+               'createdAt',
+               'id'
+             ]) &&
+             hasRequiredFields(['userId', 'author', 'productName', 'rating', 'quote']) &&
+             data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() > 0 &&
+             data.userId.size() <= 128 &&
+             data.author is string &&
+             data.author.size() >= 1 &&
+             data.author.size() <= 100 &&
+             data.productName is string &&
+             data.productName.size() >= 1 &&
+             data.productName.size() <= 200 &&
+             data.rating is number &&
+             data.rating >= 1 &&
+             data.rating <= 5 &&
+             data.quote is string &&
+             data.quote.size() >= 1 &&
+             data.quote.size() <= 1000 &&
+             (!('location' in data) || (data.location is string && data.location.size() <= 100)) &&
+             (!('productId' in data) || (data.productId is string && data.productId.size() >= 1 && data.productId.size() <= 128)) &&
+             (!('verified' in data) || (data.verified is bool && data.verified == false)) &&
+             (!('createdAt' in data) || isRecent(data.createdAt)) &&
+             (!('id' in data) || (data.id is string && data.id == reviewId && data.id.size() <= 128));
+    }
+
+    function isValidUser(data, userId) {
+      return hasOnlyAllowedFields([
+               'uid',
+               'email',
+               'displayName',
+               'photoURL',
+               'createdAt',
+               'updatedAt'
+             ]) &&
+             hasRequiredFields(['uid']) &&
+             data.uid is string &&
+             data.uid == userId &&
+             data.uid.size() > 0 &&
+             data.uid.size() <= 128 &&
+             (!('email' in data) || (isValidEmail(data.email) && data.email.size() <= 254)) &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100)) &&
+             (!('photoURL' in data) || (isValidUrl(data.photoURL) && data.photoURL.size() <= 2048)) &&
+             (!('createdAt' in data) || data.createdAt is timestamp) &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Storefront product catalog: publicly readable, client writes denied (Admin/seed only)
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Storefront collections/categories: publicly readable, client writes denied (Admin/seed only)
+    match /collections/{collectionId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Customer product reviews: publicly readable (no PII), authenticated create with schema validation
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+                       isValidReview(request.resource.data, reviewId);
+      allow update, delete: if false;
+    }
+
+    // User profiles (contains PII): owner-only read, create, and update; client delete denied
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidUser(request.resource.data, userId) &&
+                       (!('createdAt' in request.resource.data) || isRecent(request.resource.data.createdAt)) &&
+                       (!('updatedAt' in request.resource.data) || isRecent(request.resource.data.updatedAt));
+      allow update: if isOwner(userId) &&
+                       isValidUser(request.resource.data, userId) &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['uid', 'createdAt']) &&
+                       (!('updatedAt' in request.resource.data) ||
+                        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['updatedAt']) ||
+                        isRecent(request.resource.data.updatedAt));
+      allow delete: if false;
+    }
+
+    // ===============================================================
+    // Default Deny (Catch-All)
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

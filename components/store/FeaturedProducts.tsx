@@ -6,6 +6,8 @@ import { PRODUCTS, ProductItem } from "../../data/storeData";
 import ProductCard from "./ProductCard";
 
 interface FeaturedProductsProps {
+  products?: ProductItem[];
+  loading?: boolean;
   activeCategory: string;
   onSelectCategory: (category: string) => void;
   onQuickView: (product: ProductItem) => void;
@@ -14,6 +16,8 @@ interface FeaturedProductsProps {
 type SortOption = "featured" | "price-asc" | "price-desc" | "rating";
 
 const FeaturedProducts = ({
+  products = PRODUCTS,
+  loading = false,
   activeCategory,
   onSelectCategory,
   onQuickView,
@@ -23,8 +27,8 @@ const FeaturedProducts = ({
   const filteredProducts = useMemo(() => {
     const base =
       activeCategory === "All"
-        ? [...PRODUCTS]
-        : PRODUCTS.filter((p) => p.category === activeCategory);
+        ? [...products]
+        : products.filter((p) => p.category === activeCategory);
 
     switch (sortBy) {
       case "price-asc":
@@ -36,10 +40,13 @@ const FeaturedProducts = ({
       default:
         return base;
     }
-  }, [activeCategory, sortBy]);
+  }, [products, activeCategory, sortBy]);
 
   return (
-    <section id="catalog" className="py-14 sm:py-16 bg-store-cream/70 border-y border-store-border">
+    <section
+      id="catalog"
+      className="py-14 sm:py-16 bg-store-cream/70 border-y border-store-border"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
@@ -52,7 +59,10 @@ const FeaturedProducts = ({
           </div>
 
           <div className="flex items-center gap-3">
-            <label htmlFor="catalog-sort" className="text-xs font-semibold text-store-muted">
+            <label
+              htmlFor="catalog-sort"
+              className="text-xs font-semibold text-store-muted"
+            >
               Sort by
             </label>
             <select
@@ -91,15 +101,26 @@ const FeaturedProducts = ({
         </div>
 
         {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {filteredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onQuickView={onQuickView}
-            />
-          ))}
-        </div>
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-80 rounded-2xl border border-store-border bg-white animate-pulse"
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {filteredProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onQuickView={onQuickView}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

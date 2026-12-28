@@ -3,6 +3,7 @@ import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import AnnouncementBar from "../components/store/AnnouncementBar";
 import CartDrawer from "../components/store/CartDrawer";
+import { AuthProvider } from "../context/AuthContext";
 import { CartProvider } from "../context/CartContext";
 
 export const metadata = {
@@ -18,14 +19,19 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body suppressHydrationWarning={true} className="min-h-screen flex flex-col bg-white text-store-ink">
-        <CartProvider>
-          <AnnouncementBar />
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <CartDrawer />
-        </CartProvider>
+      <body
+        suppressHydrationWarning={true}
+        className="min-h-screen flex flex-col bg-white text-store-ink"
+      >
+        <AuthProvider>
+          <CartProvider>
+            <AnnouncementBar />
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+            <CartDrawer />
+          </CartProvider>
+        </AuthProvider>
       </body>
     </html>
   );

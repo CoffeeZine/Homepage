@@ -1,19 +1,23 @@
 "use client";
 
 import React from "react";
-import { PRODUCTS, STORE_CONFIG } from "../../data/storeData";
+import { PRODUCTS, ProductItem, STORE_CONFIG } from "../../data/storeData";
 import { useCart } from "../../context/CartContext";
 import {
   ArrowRightIcon,
   BrandLeafIcon,
-  ProductPackagingArtwork,
   StarIcon,
 } from "./Icons";
+import ProductVisual from "./ProductVisual";
 
-const HeroSection = () => {
+const HeroSection = ({
+  featuredProducts = PRODUCTS,
+}: {
+  featuredProducts?: ProductItem[];
+}) => {
   const { addItem } = useCart();
-  const heroFeatured = PRODUCTS[0];
-  const heroSecondary = PRODUCTS[3];
+  const heroFeatured = featuredProducts[0] || PRODUCTS[0];
+  const heroSecondary = featuredProducts[3] || featuredProducts[1] || PRODUCTS[3];
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-store-cream via-white to-store-sage border-b border-store-border">
@@ -83,10 +87,13 @@ const HeroSection = () => {
               <div className="grid grid-cols-2 gap-4 items-stretch">
                 {/* Primary Spotlight */}
                 <div className="rounded-2xl bg-store-sage/70 p-4 flex flex-col items-center text-center border border-store-forest/10">
-                  <ProductPackagingArtwork
+                  <ProductVisual
                     packagingType={heroFeatured.packagingType}
                     accentColor={heroFeatured.accentColor}
                     brand={heroFeatured.brand}
+                    alt={heroFeatured.name}
+                    imageUrl={heroFeatured.imageUrl}
+                    imagePath={heroFeatured.imagePath}
                     className="w-24 h-24 sm:w-28 sm:h-28"
                   />
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-store-forest mt-2">
@@ -109,10 +116,13 @@ const HeroSection = () => {
 
                 {/* Secondary Spotlight */}
                 <div className="rounded-2xl bg-store-maple-soft/70 p-4 flex flex-col items-center text-center border border-store-maple/10">
-                  <ProductPackagingArtwork
+                  <ProductVisual
                     packagingType={heroSecondary.packagingType}
                     accentColor={heroSecondary.accentColor}
                     brand={heroSecondary.brand}
+                    alt={heroSecondary.name}
+                    imageUrl={heroSecondary.imageUrl}
+                    imagePath={heroSecondary.imagePath}
                     className="w-24 h-24 sm:w-28 sm:h-28"
                   />
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-store-maple mt-2">
