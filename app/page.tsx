@@ -1,20 +1,13 @@
-import Link from "next/link";
-import Footer from "../components/Footer";
-// import Navbar from "../components/Navbar";
+import StorefrontHome from "../components/store/StorefrontHome";
 
 export const metadata = {
-  title: "Flexibble",
-  description: "Showcase and discover remarkable developer projects",
+  title: "SOS Company | Clean Nutrition & Everyday Wellness Store",
+  description:
+    "Shop third-party tested supplements, sports nutrition, eco personal care, and bath & recovery essentials.",
 };
 
 const Home = () => {
-  return (
-    <div>
-      {/* <Navbar /> */}
-      <main>home</main>
-      {/* <Footer /> */}
-    </div>
-  );
+  return <StorefrontHome />;
 };
 
 export default Home;

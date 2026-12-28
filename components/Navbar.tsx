@@ -1,47 +1,134 @@
-import Image from "next/image";
+"use client";
+
+import React, { useState } from "react";
 import Link from "next/link";
-
 import { NavLinks } from "../constant";
-import { FunctionComponent, ReactElement } from "react";
-import { Props, ScriptProps } from "next/script";
-// import { getCurrentUser } from "@/lib/session";
+import { STORE_CONFIG } from "../data/storeData";
+import { useCart } from "../context/CartContext";
+import {
+  BagIcon,
+  BrandLeafIcon,
+  CloseIcon,
+  MenuIcon,
+  SearchIcon,
+  UserIcon,
+} from "./store/Icons";
+import SearchModal from "./store/SearchModal";
 
-// import AuthProviders from "./AuthProviders";
-// import Button from "./Button";
-// import ProfileMenu from "./ProfileMenu";
-
-const Navbar = async () => {
-  // const session = await getCurrentUser()
+const Navbar = () => {
+  const { totalItems, openCart } = useCart();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   return (
-    <nav className="flexBetween navbar">
-      <div className="flex-1 flexStart gap-10">
-        <Link href="/">
-          <Image src="/logo.svg" width={116} height={43} alt="logo" />
-        </Link>
-        <ul className="xl:flex hidden text-small gap-7">
-          {NavLinks.map((link) => (
-            <Link href={link.href} key={link.text}>
-              {link.text}
-            </Link>
-          ))}
-        </ul>
-      </div>
+    <>
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-store-border">
+        <nav
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-4"
+          aria-label="Primary navigation"
+        >
+          {/* Left: Mobile Menu + Brand */}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              className="lg:hidden p-2 -ml-2 rounded-lg text-store-ink hover:bg-store-cream"
+            >
+              {mobileMenuOpen ? (
+                <CloseIcon className="w-5 h-5" />
+              ) : (
+                <MenuIcon className="w-5 h-5" />
+              )}
+            </button>
 
-      {/* <div className='flexCenter gap-4'>
-        {session?.user ? (
-          <>
-            <ProfileMenu session={session} />
-
-            <Link href="/create-project">
-              <Button title='Share work' />
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <span className="w-9 h-9 rounded-xl bg-store-forest text-white flex items-center justify-center shadow-sm group-hover:bg-store-forest-dark transition-colors">
+                <BrandLeafIcon className="w-5 h-5 text-[#FFD2B8]" />
+              </span>
+              <div className="leading-none">
+                <span className="block text-base sm:text-lg font-extrabold tracking-tight text-store-ink">
+                  {STORE_CONFIG.brandName}
+                </span>
+                <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-widest text-store-forest">
+                  Wellness Store
+                </span>
+              </div>
             </Link>
-          </>
-        ) : (
-          <AuthProviders />
+          </div>
+
+          {/* Center: Nav Links */}
+          <ul className="hidden lg:flex items-center gap-7 text-sm font-medium text-store-ink">
+            {NavLinks.map((link) => (
+              <li key={link.key}>
+                <Link
+                  href={link.href}
+                  className="hover:text-store-forest transition-colors py-1"
+                >
+                  {link.text}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          {/* Right: Actions */}
+          <div className="flex items-center gap-1 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search products"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-full text-store-ink hover:bg-store-cream transition-colors text-sm font-medium"
+            >
+              <SearchIcon className="w-5 h-5" />
+              <span className="hidden md:inline text-xs text-store-muted">
+                Search
+              </span>
+            </button>
+
+            <Link
+              href="/login"
+              aria-label="Account login"
+              className="p-2 rounded-full text-store-ink hover:bg-store-cream transition-colors"
+            >
+              <UserIcon className="w-5 h-5" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label="Open shopping cart"
+              className="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-store-sage hover:bg-store-forest text-store-forest hover:text-white transition-colors text-xs sm:text-sm font-semibold"
+            >
+              <BagIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+              <span className="hidden sm:inline">Cart</span>
+              {totalItems > 0 && (
+                <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-store-maple text-white text-[11px] font-bold">
+                  {totalItems}
+                </span>
+              )}
+            </button>
+          </div>
+        </nav>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-store-border bg-white px-4 py-4 space-y-2">
+            {NavLinks.map((link) => (
+              <Link
+                key={link.key}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2.5 rounded-xl text-sm font-semibold text-store-ink hover:bg-store-cream hover:text-store-forest"
+              >
+                {link.text}
+              </Link>
+            ))}
+          </div>
         )}
-      </div> */}
-    </nav>
+      </header>
+
+      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+    </>
   );
 };
 

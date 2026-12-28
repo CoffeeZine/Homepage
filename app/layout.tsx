@@ -1,10 +1,14 @@
 import "../styles/globals.css";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
+import AnnouncementBar from "../components/store/AnnouncementBar";
+import CartDrawer from "../components/store/CartDrawer";
+import { CartProvider } from "../context/CartContext";
 
 export const metadata = {
-  title: "Flexibble",
-  description: "Showcase and discover remarkable developer projects",
+  title: "SOS Company | Naturally Strong, Everyday Wellness",
+  description:
+    "Clean, effective nutrition, daily vitamins, and eco-conscious personal care delivered to your door.",
 };
 
 export default function RootLayout({
@@ -14,10 +18,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body suppressHydrationWarning={true}>
-        <Navbar />
-        <main>{children}</main>
-        <Footer />
+      <body suppressHydrationWarning={true} className="min-h-screen flex flex-col bg-white text-store-ink">
+        <CartProvider>
+          <AnnouncementBar />
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <CartDrawer />
+        </CartProvider>
       </body>
     </html>
   );

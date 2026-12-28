@@ -1,85 +1,83 @@
-import Image from "next/image";
 import Link from "next/link";
-
 import { footerLinks } from "../constant";
+import { STORE_CONFIG } from "../data/storeData";
+import { BrandLeafIcon } from "./store/Icons";
 
-type ColumnProps = {
-  title: string;
-  links: Array<string>;
-};
-
-const FooterColumn = ({ title, links }: ColumnProps) => (
-  <div className="footer_column">
-    <h4 className="font-semibold">{title}</h4>
-    <ul className="flex flex-col gap-2 font-normal">
-      {links.map((link) => (
-        <Link href="/" key={link}>
-          {link}
-        </Link>
-      ))}
-    </ul>
-  </div>
-);
+const PAYMENT_METHODS = ["Visa", "Mastercard", "Amex", "Apple Pay", "Shop Pay"];
 
 const Footer = () => (
-  <section className="flexStart footer">
-    <div className="flex flex-col gap-12 w-full">
-      <div className="flex items-start flex-col">
-        <Image src="/logo-purple.svg" width={116} height={38} alt="logo" />
+  <footer className="bg-store-ink text-white border-t border-white/10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+        {/* Brand Column */}
+        <div className="md:col-span-5 space-y-4">
+          <Link href="/" className="inline-flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-xl bg-store-forest text-white flex items-center justify-center">
+              <BrandLeafIcon className="w-5 h-5 text-[#FFD2B8]" />
+            </span>
+            <span className="text-lg font-extrabold tracking-tight">
+              {STORE_CONFIG.brandName}
+            </span>
+          </Link>
 
-        <p className="text-start text-sm font-normal mt-5 max-w-xs">
-          Flexibble is the world&apos;s leading community for creatives to
-          share, grow, and get hired.
-        </p>
-      </div>
-      <div className="flex flex-wrap gap-12">
-        <FooterColumn
-          title={footerLinks[0].title}
-          links={footerLinks[0].links}
-        />
+          <p className="text-sm text-white/70 max-w-sm leading-relaxed">
+            {STORE_CONFIG.brandTagline}. Clean, effective nutritional
+            supplements and eco-conscious personal care delivered directly to
+            your door.
+          </p>
 
-        <div className="flex-1 flex flex-col gap-4">
-          <FooterColumn
-            title={footerLinks[1].title}
-            links={footerLinks[1].links}
-          />
-          <FooterColumn
-            title={footerLinks[2].title}
-            links={footerLinks[2].links}
-          />
+          <p className="text-xs text-white/60">
+            Questions? Reach us at{" "}
+            <a
+              href={`mailto:${STORE_CONFIG.supportEmail}`}
+              className="text-white underline hover:text-emerald-300"
+            >
+              {STORE_CONFIG.supportEmail}
+            </a>
+          </p>
         </div>
 
-        <FooterColumn
-          title={footerLinks[3].title}
-          links={footerLinks[3].links}
-        />
-
-        <div className="flex-1 flex flex-col gap-4">
-          <FooterColumn
-            title={footerLinks[4].title}
-            links={footerLinks[4].links}
-          />
-          <FooterColumn
-            title={footerLinks[5].title}
-            links={footerLinks[5].links}
-          />
+        {/* Link Columns */}
+        <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
+          {footerLinks.map((column) => (
+            <div key={column.title} className="space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-white/90">
+                {column.title}
+              </h4>
+              <ul className="space-y-2 text-sm text-white/70">
+                {column.links.map((item) => (
+                  <li key={item.label}>
+                    <Link
+                      href={item.href}
+                      className="hover:text-white transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
+      </div>
 
-        <FooterColumn
-          title={footerLinks[6].title}
-          links={footerLinks[6].links}
-        />
+      {/* Bottom Bar */}
+      <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
+        <p>© 2026 {STORE_CONFIG.brandName}. All rights reserved.</p>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {PAYMENT_METHODS.map((method) => (
+            <span
+              key={method}
+              className="px-2.5 py-1 rounded bg-white/10 text-white/80 text-[11px] font-medium"
+            >
+              {method}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
-
-    <div className="flexBetween footer_copyright">
-      <p>@ 2023 SoWai. All rights reserved</p>
-      {/* <p className="text-gray">
-        <span className="text-black font-semibold">10,214</span> projects
-        submitted
-      </p> */}
-    </div>
-  </section>
+  </footer>
 );
 
 export default Footer;

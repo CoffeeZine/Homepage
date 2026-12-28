@@ -1,0 +1,103 @@
+"use client";
+
+import React from "react";
+import { COLLECTIONS } from "../../data/storeData";
+import { ArrowRightIcon, ProductPackagingArtwork } from "./Icons";
+
+interface CategoryGridProps {
+  activeCategory: string;
+  onSelectCategory: (categoryTitle: string) => void;
+}
+
+const CategoryGrid = ({
+  activeCategory,
+  onSelectCategory,
+}: CategoryGridProps) => {
+  const handleSelect = (title: string) => {
+    onSelectCategory(title);
+    const el = document.getElementById("catalog");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const iconMapping = {
+    protein: { packaging: "tub" as const, color: "#1B5E3F" },
+    vitamins: { packaging: "bottle" as const, color: "#C85A32" },
+    care: { packaging: "jar" as const, color: "#1E4E79" },
+    bath: { packaging: "bar" as const, color: "#5B3A82" },
+  };
+
+  return (
+    <section id="collections" className="py-14 sm:py-16 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-store-forest">
+              Shop by Collection
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-store-ink mt-1">
+              Curated Wellness Essentials
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleSelect("All")}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-store-forest hover:text-store-forest-dark self-start sm:self-auto"
+          >
+            <span>View Full Catalog</span>
+            <ArrowRightIcon className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {COLLECTIONS.map((col) => {
+            const isSelected = activeCategory === col.title;
+            const art = iconMapping[col.iconType];
+
+            return (
+              <button
+                key={col.id}
+                type="button"
+                onClick={() => handleSelect(col.title)}
+                className={`group text-left rounded-2xl p-5 border transition-all flex flex-col justify-between ${
+                  col.accentBg
+                } ${
+                  isSelected
+                    ? "border-store-forest ring-2 ring-store-forest/20 shadow-sm"
+                    : "border-store-border/80 hover:border-store-forest/40 hover:shadow-sm"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span
+                    className={`text-xs font-semibold px-2.5 py-1 rounded-full bg-white/80 ${col.accentText}`}
+                  >
+                    {col.itemCount} items
+                  </span>
+                  <ProductPackagingArtwork
+                    packagingType={art.packaging}
+                    accentColor={art.color}
+                    brand="SOS"
+                    className="w-20 h-20 group-hover:scale-105 transition-transform"
+                  />
+                </div>
+
+                <div className="mt-4">
+                  <h3 className="text-lg font-bold text-store-ink flex items-center justify-between">
+                    <span>{col.title}</span>
+                    <ArrowRightIcon className="w-4 h-4 text-store-muted group-hover:translate-x-1 group-hover:text-store-ink transition-all" />
+                  </h3>
+                  <p className="text-xs sm:text-sm text-store-muted mt-1 leading-relaxed">
+                    {col.subtitle}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default CategoryGrid;
