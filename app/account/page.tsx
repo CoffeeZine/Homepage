@@ -1,16 +1,43 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
-import { ArrowRightIcon, CheckIcon, UserIcon } from "../../components/store/Icons";
+import { STORE_CONFIG } from "../../data/storeData";
+import {
+  CustomerOrderRecord,
+  fetchCustomerOrders,
+} from "../../lib/storefrontFirestore";
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  UserIcon,
+} from "../../components/store/Icons";
 
 const AccountPage = () => {
   const router = useRouter();
   const { user, loading, logout } = useAuth();
   const { totalItems, openCart } = useCart();
+  const [orders, setOrders] = useState<CustomerOrderRecord[]>([]);
+  const [loadingOrders, setLoadingOrders] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    setLoadingOrders(true);
+    fetchCustomerOrders(user.uid)
+      .then((list) => {
+        if (active) setOrders(list);
+      })
+      .finally(() => {
+        if (active) setLoadingOrders(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const handleLogout = async () => {
     await logout();
@@ -36,7 +63,7 @@ const AccountPage = () => {
             Sign in to view your account
           </h1>
           <p className="text-sm text-store-muted">
-            Access your profile, leave verified reviews, and manage your cart.
+            Access your profile, leave verified reviews, and track your orders.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 pt-2 justify-center">
             <Link
@@ -119,6 +146,44 @@ const AccountPage = () => {
               <ArrowRightIcon className="w-4 h-4" />
             </Link>
           </div>
+        </div>
+
+        {/* Order History */}
+        <div className="bg-white rounded-3xl border border-store-border p-6 sm:p-8 space-y-4">
+          <h2 className="text-lg font-extrabold text-store-ink">
+            Order History
+          </h2>
+
+          {loadingOrders ? (
+            <p className="text-sm text-store-muted">Loading orders...</p>
+          ) : orders.length === 0 ? (
+            <p className="text-sm text-store-muted">
+              No orders placed under this account yet.
+            </p>
+          ) : (
+            <div className="divide-y divide-store-border">
+              {orders.map((order) => (
+                <div
+                  key={order.orderId}
+                  className="py-3.5 flex items-center justify-between gap-4 text-sm"
+                >
+                  <div>
+                    <p className="font-mono text-xs font-bold text-store-ink">
+                      #{order.orderId}
+                    </p>
+                    <p className="text-xs text-store-muted">
+                      {order.itemsCount} item{order.itemsCount === 1 ? "" : "s"} •{" "}
+                      <span className="capitalize">{order.status}</span>
+                    </p>
+                  </div>
+                  <p className="font-bold text-store-ink">
+                    {STORE_CONFIG.currencySymbol}
+                    {order.total.toFixed(2)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>

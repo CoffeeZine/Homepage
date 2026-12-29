@@ -5,21 +5,25 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  const { name, password } = req.body;
+  const { email } = req.body || {};
+
+  if (!email) {
+    return res.status(400).json({ message: "Email is required" });
+  }
 
   try {
-    console.log(`${name} and ${password}`);
-    await prisma.login.create({
-      data: {
-        name: name,
-        password: password,
-      },
+    const user = await prisma.user.findUnique({
+      where: { email: String(email) },
+      select: { id: true, email: true, name: true },
     });
-    res.status(200).json({ message: "Note Created" });
-    console.log("no server error");
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json({ user });
   } catch (err) {
-    console.log("error server");
-    res.status(408).json({ message: "Request Timeout" });
     console.error(err);
+    return res.status(500).json({ message: "Unable to process request" });
   }
 }

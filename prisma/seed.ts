@@ -6,14 +6,17 @@ const userData: Prisma.UserCreateInput[] = [
   {
     name: "Jesse",
     email: "jesse@mongodb.com",
+    password: "seed-password-placeholder",
   },
   {
     name: "Mira",
     email: "mira@mongodb.com",
+    password: "seed-password-placeholder",
   },
   {
     name: "Mike",
     email: "mike@mongodb.com",
+    password: "seed-password-placeholder",
   },
 ];
 

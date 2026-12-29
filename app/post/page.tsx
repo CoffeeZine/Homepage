@@ -1,11 +1,10 @@
 "use client";
-import { GetServerSideProps } from "next";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { prisma } from "../../lib/prisma";
 import { Posts, PostFormData } from "../../constant/index";
 
-const Post = ({ posts }: Posts) => {
+const Post = () => {
+  const [posts] = useState<Posts["posts"]>([]);
   const [form, setForm] = useState<PostFormData>({
     title: "",
     body: "",
@@ -15,7 +14,7 @@ const Post = ({ posts }: Posts) => {
   const router = useRouter();
 
   const refreshData = () => {
-    router.replace(router.asPath);
+    router.refresh();
   };
 
   async function create(data: PostFormData) {

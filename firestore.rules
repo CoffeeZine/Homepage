@@ -71,6 +71,21 @@ service cloud.firestore {
     //   - createdAt: timestamp (optional, immutable after creation, recent on create)
     //   - updatedAt: timestamp (optional, recent when modified)
     //
+    // Collection: orders
+    // Document ID: {orderId}
+    // Access: Authenticated non-anonymous customer read for own orders only
+    //         (userId == request.auth.uid); public/anonymous reads denied;
+    //         all client writes denied (validated & created via firebase-admin in /api/checkout)
+    // Fields (server-managed):
+    //   - userId: string | null (optional/nullable for guest orders; must == request.auth.uid for customer read)
+    //   - items, totals, customer/shipping PII, status, createdAt: server-validated fields
+    //
+    // Collection: subscribers
+    // Document ID: {subscriberId}
+    // Access: All client reads and writes denied (managed exclusively via firebase-admin in /api/newsletter)
+    // Fields (server-managed):
+    //   - email, status, createdAt, etc. (contains PII)
+    //
     // ===============================================================
 
     // ===============================================================
@@ -80,6 +95,16 @@ service cloud.firestore {
     // Check if the user is authenticated
     function isAuthenticated() {
       return request.auth != null;
+    }
+
+    // Check if the user is authenticated with a non-anonymous provider
+    function isNonAnonymousUser() {
+      return isAuthenticated() &&
+        !(request.auth.token is map &&
+          'firebase' in request.auth.token &&
+          request.auth.token.firebase is map &&
+          'sign_in_provider' in request.auth.token.firebase &&
+          request.auth.token.firebase.sign_in_provider == 'anonymous');
     }
 
     // Check if the authenticated user owns the document path
@@ -228,6 +253,26 @@ service cloud.firestore {
                         !request.resource.data.diff(resource.data).affectedKeys().hasAny(['updatedAt']) ||
                         isRecent(request.resource.data.updatedAt));
       allow delete: if false;
+    }
+
+    // Customer orders (contains PII): authenticated non-anonymous customer may read
+    // only their own orders; public/anonymous reads and all client writes are denied
+    // (orders are validated and created exclusively server-side via firebase-admin in /api/checkout)
+    match /orders/{orderId} {
+      allow get: if isNonAnonymousUser() &&
+                    resource != null &&
+                    'userId' in resource.data &&
+                    resource.data.userId is string &&
+                    resource.data.userId == request.auth.uid;
+      allow list: if isNonAnonymousUser() &&
+                     resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // Newsletter subscribers (contains PII): all client reads and writes denied
+    // (subscriptions are handled exclusively server-side via firebase-admin in /api/newsletter)
+    match /subscribers/{subscriberId} {
+      allow read, write: if false;
     }
 
     // ===============================================================

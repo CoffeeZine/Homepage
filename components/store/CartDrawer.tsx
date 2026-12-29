@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { STORE_CONFIG } from "../../data/storeData";
 import {
@@ -13,7 +14,16 @@ import {
 } from "./Icons";
 import ProductVisual from "./ProductVisual";
 
+interface OrderConfirmation {
+  orderId: string;
+  subtotal: number;
+  shippingCost: number;
+  total: number;
+  persisted: boolean;
+}
+
 const CartDrawer = () => {
+  const { user } = useAuth();
   const {
     items,
     isCartOpen,
@@ -28,18 +38,84 @@ const CartDrawer = () => {
     clearCart,
   } = useCart();
 
-  const [checkedOut, setCheckedOut] = useState(false);
+  const [showCheckoutForm, setShowCheckoutForm] = useState(false);
+  const [customerName, setCustomerName] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
+  const [shippingAddress, setShippingAddress] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [confirmation, setConfirmation] = useState<OrderConfirmation | null>(
+    null
+  );
+
+  useEffect(() => {
+    if (user) {
+      if (!customerName && user.displayName) setCustomerName(user.displayName);
+      if (!customerEmail && user.email) setCustomerEmail(user.email);
+    }
+  }, [user, customerName, customerEmail]);
 
   if (!isCartOpen) return null;
 
-  const handleCheckout = () => {
-    setCheckedOut(true);
-    clearCart();
-  };
+  const estimatedShipping =
+    freeShippingRemaining === 0 ? 0 : STORE_CONFIG.standardShippingFee;
 
   const handleClose = () => {
-    setCheckedOut(false);
+    setConfirmation(null);
+    setShowCheckoutForm(false);
+    setError("");
     closeCart();
+  };
+
+  const handlePlaceOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setSubmitting(true);
+
+    try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (user) {
+        const token = await user.getIdToken();
+        headers.Authorization = `Bearer ${token}`;
+      }
+
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          customerName: customerName.trim(),
+          customerEmail: customerEmail.trim(),
+          shippingAddress: shippingAddress.trim(),
+          items: items.map((item) => ({
+            productId: item.productId,
+            variant: item.variant,
+            quantity: item.quantity,
+          })),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error || "Unable to place order.");
+        return;
+      }
+
+      setConfirmation({
+        orderId: data.orderId,
+        subtotal: data.subtotal,
+        shippingCost: data.shippingCost,
+        total: data.total,
+        persisted: Boolean(data.persisted),
+      });
+      setShowCheckoutForm(false);
+      clearCart();
+    } catch {
+      setError("Network error placing order. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -99,20 +175,37 @@ const CartDrawer = () => {
           </div>
         </div>
 
-        {/* Items */}
+        {/* Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-          {checkedOut ? (
-            <div className="h-full flex flex-col items-center justify-center text-center py-10 space-y-4">
+          {confirmation ? (
+            <div className="h-full flex flex-col items-center justify-center text-center py-8 space-y-4">
               <div className="w-14 h-14 rounded-full bg-store-sage text-store-forest flex items-center justify-center">
                 <CheckIcon className="w-7 h-7" />
               </div>
-              <h3 className="text-lg font-bold text-store-ink">
-                Order Demo Confirmed!
+              <h3 className="text-lg font-extrabold text-store-ink">
+                Order Confirmed!
               </h3>
-              <p className="text-sm text-store-muted max-w-xs">
-                Your storefront cart is ready to connect to Stripe or Shopify
-                checkout when you launch.
+              <p className="text-xs font-mono bg-store-cream px-3 py-1.5 rounded-full border border-store-border text-store-ink">
+                Order #{confirmation.orderId}
               </p>
+              <p className="text-sm text-store-muted max-w-xs">
+                Total charged:{" "}
+                <span className="font-bold text-store-ink">
+                  {STORE_CONFIG.currencySymbol}
+                  {confirmation.total.toFixed(2)}
+                </span>{" "}
+                (Shipping:{" "}
+                {confirmation.shippingCost === 0
+                  ? "Free"
+                  : `${STORE_CONFIG.currencySymbol}${confirmation.shippingCost.toFixed(2)}`}
+                ).
+              </p>
+              {!confirmation.persisted && (
+                <p className="text-xs text-store-muted max-w-xs">
+                  Preview mode: add Firebase Admin credentials to save orders to
+                  Firestore.
+                </p>
+              )}
               <button
                 type="button"
                 onClick={handleClose}
@@ -141,6 +234,70 @@ const CartDrawer = () => {
                 Browse Products
               </button>
             </div>
+          ) : showCheckoutForm ? (
+            <form
+              id="cart-checkout-form"
+              onSubmit={handlePlaceOrder}
+              className="space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-store-ink">
+                  Shipping &amp; Contact Details
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowCheckoutForm(false)}
+                  className="text-xs font-semibold text-store-forest hover:underline"
+                >
+                  Back to items
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-store-ink mb-1">
+                  Full Name
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Claire Martin"
+                  className="w-full rounded-xl border border-store-border px-3.5 py-2.5 text-sm text-store-ink focus:outline-none focus:border-store-forest"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-store-ink mb-1">
+                  Email Address
+                </label>
+                <input
+                  required
+                  type="email"
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full rounded-xl border border-store-border px-3.5 py-2.5 text-sm text-store-ink focus:outline-none focus:border-store-forest"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-store-ink mb-1">
+                  Shipping Address (optional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={shippingAddress}
+                  onChange={(e) => setShippingAddress(e.target.value)}
+                  placeholder="123 Maple Ave, Toronto, ON"
+                  className="w-full rounded-xl border border-store-border px-3.5 py-2 text-sm text-store-ink focus:outline-none focus:border-store-forest"
+                />
+              </div>
+
+              {error && (
+                <p className="text-xs font-medium text-store-maple">{error}</p>
+              )}
+            </form>
           ) : (
             items.map((item) => (
               <div
@@ -187,7 +344,9 @@ const CartDrawer = () => {
                     <div className="inline-flex items-center rounded-full border border-store-border">
                       <button
                         type="button"
-                        onClick={() => updateQuantity(item.key, item.quantity - 1)}
+                        onClick={() =>
+                          updateQuantity(item.key, item.quantity - 1)
+                        }
                         aria-label="Decrease quantity"
                         className="p-1.5 text-store-muted hover:text-store-ink"
                       >
@@ -198,7 +357,9 @@ const CartDrawer = () => {
                       </span>
                       <button
                         type="button"
-                        onClick={() => updateQuantity(item.key, item.quantity + 1)}
+                        onClick={() =>
+                          updateQuantity(item.key, item.quantity + 1)
+                        }
                         aria-label="Increase quantity"
                         className="p-1.5 text-store-muted hover:text-store-ink"
                       >
@@ -218,31 +379,44 @@ const CartDrawer = () => {
         </div>
 
         {/* Footer */}
-        {items.length > 0 && !checkedOut && (
+        {items.length > 0 && !confirmation && (
           <div className="px-6 py-5 border-t border-store-border bg-store-cream/60 space-y-4">
             <div className="space-y-1.5 text-sm">
               <div className="flex items-center justify-between text-store-muted">
                 <span>Shipping</span>
                 <span>
-                  {freeShippingRemaining === 0 ? "Free" : "Calculated at checkout"}
+                  {estimatedShipping === 0
+                    ? "Free"
+                    : `${STORE_CONFIG.currencySymbol}${estimatedShipping.toFixed(2)}`}
                 </span>
               </div>
               <div className="flex items-center justify-between text-base font-extrabold text-store-ink">
-                <span>Subtotal</span>
+                <span>Total</span>
                 <span>
                   {STORE_CONFIG.currencySymbol}
-                  {subtotal.toFixed(2)}
+                  {(subtotal + estimatedShipping).toFixed(2)}
                 </span>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleCheckout}
-              className="w-full py-3.5 rounded-full bg-store-forest hover:bg-store-forest-dark text-white text-sm font-bold shadow-sm transition-colors"
-            >
-              Proceed to Checkout
-            </button>
+            {showCheckoutForm ? (
+              <button
+                type="submit"
+                form="cart-checkout-form"
+                disabled={submitting}
+                className="w-full py-3.5 rounded-full bg-store-forest hover:bg-store-forest-dark disabled:opacity-60 text-white text-sm font-bold shadow-sm transition-colors"
+              >
+                {submitting ? "Placing Order..." : "Confirm & Place Order"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowCheckoutForm(true)}
+                className="w-full py-3.5 rounded-full bg-store-forest hover:bg-store-forest-dark text-white text-sm font-bold shadow-sm transition-colors"
+              >
+                Proceed to Checkout
+              </button>
+            )}
           </div>
         )}
       </div>

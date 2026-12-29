@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "seed:firestore": "node scripts/seedFirestore.mjs",
     "db-seed": "tsc prisma/seed.ts && cat prisma/seed.js | node --input-type=\"commonjs\" && rm prisma/seed.js"
   },
   "dependencies": {
@@ -15,6 +16,7 @@
     "@prisma/client": "^4.16.2",
     "bcryptjs": "^2.4.3",
     "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
     "mongodb": "^6.1.0",
     "mongoose": "^8.0.0",
     "next": "^13.4.6",

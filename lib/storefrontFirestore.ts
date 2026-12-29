@@ -7,6 +7,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  where,
 } from "firebase/firestore";
 import {
   COLLECTIONS,
@@ -138,4 +139,48 @@ export async function upsertUserProfile(profile: {
   }
 
   await setDoc(doc(db, "users", profile.uid), payload, { merge: true });
+}
+
+export interface CustomerOrderRecord {
+  orderId: string;
+  total: number;
+  subtotal: number;
+  shippingCost: number;
+  status: string;
+  itemsCount: number;
+}
+
+export async function fetchCustomerOrders(
+  uid: string
+): Promise<CustomerOrderRecord[]> {
+  const db = getFirebaseDb();
+  if (!isFirebaseConfigured || !db) return [];
+
+  try {
+    const snap = await getDocs(
+      query(
+        collection(db, "orders"),
+        where("userId", "==", uid),
+        orderBy("createdAt", "desc")
+      )
+    );
+
+    return snap.docs.map((d) => {
+      const data = d.data();
+      const itemsList = Array.isArray(data.items) ? data.items : [];
+      return {
+        orderId: String(data.orderId || d.id),
+        total: Number(data.total || 0),
+        subtotal: Number(data.subtotal || 0),
+        shippingCost: Number(data.shippingCost || 0),
+        status: String(data.status || "confirmed"),
+        itemsCount: itemsList.reduce(
+          (sum, item) => sum + Number(item?.quantity || 1),
+          0
+        ),
+      };
+    });
+  } catch {
+    return [];
+  }
 }

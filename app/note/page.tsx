@@ -1,10 +1,7 @@
 "use client";
-import { GetStaticPropsContext } from "next";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { prisma } from "../../lib/prisma";
+import { useState } from "react";
 import { Notes, NoteFormData } from "../../constant/index";
-import { PrismaClient } from "@prisma/client";
 
 const Note = () => {
   //no time to study the problem
