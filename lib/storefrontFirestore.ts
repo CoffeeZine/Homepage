@@ -10,11 +10,8 @@ import {
   where,
 } from "firebase/firestore";
 import {
-  COLLECTIONS,
-  PRODUCTS,
   ProductItem,
   StoreCollection,
-  TESTIMONIALS,
   TestimonialItem,
 } from "../data/storeData";
 import { getFirebaseDb, isFirebaseConfigured } from "./firebase";
@@ -23,17 +20,17 @@ export interface StorefrontDataBundle {
   collections: StoreCollection[];
   products: ProductItem[];
   reviews: TestimonialItem[];
-  source: "firestore" | "fallback";
+  source: "firestore" | "unconfigured" | "error";
 }
 
 export async function fetchStorefrontData(): Promise<StorefrontDataBundle> {
   const db = getFirebaseDb();
   if (!isFirebaseConfigured || !db) {
     return {
-      collections: COLLECTIONS,
-      products: PRODUCTS,
-      reviews: TESTIMONIALS,
-      source: "fallback",
+      collections: [],
+      products: [],
+      reviews: [],
+      source: "unconfigured",
     };
   }
 
@@ -44,42 +41,33 @@ export async function fetchStorefrontData(): Promise<StorefrontDataBundle> {
       getDocs(query(collection(db, "reviews"), orderBy("createdAt", "desc"))),
     ]);
 
-    const collections = colSnap.empty
-      ? COLLECTIONS
-      : colSnap.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<StoreCollection, "id">),
-        }));
+    const collections = colSnap.docs.map((d) => ({
+      id: d.id,
+      ...(d.data() as Omit<StoreCollection, "id">),
+    }));
 
-    const products = prodSnap.empty
-      ? PRODUCTS
-      : prodSnap.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<ProductItem, "id">),
-        }));
+    const products = prodSnap.docs.map((d) => ({
+      id: d.id,
+      ...(d.data() as Omit<ProductItem, "id">),
+    }));
 
-    const reviews = revSnap.empty
-      ? TESTIMONIALS
-      : revSnap.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<TestimonialItem, "id">),
-        }));
-
-    const usedFirestore =
-      !colSnap.empty || !prodSnap.empty || !revSnap.empty;
+    const reviews = revSnap.docs.map((d) => ({
+      id: d.id,
+      ...(d.data() as Omit<TestimonialItem, "id">),
+    }));
 
     return {
       collections,
       products,
       reviews,
-      source: usedFirestore ? "firestore" : "fallback",
+      source: "firestore",
     };
   } catch {
     return {
-      collections: COLLECTIONS,
-      products: PRODUCTS,
-      reviews: TESTIMONIALS,
-      source: "fallback",
+      collections: [],
+      products: [],
+      reviews: [],
+      source: "error",
     };
   }
 }

@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { categoryFilters } from "../../constant";
-import { PRODUCTS, ProductItem } from "../../data/storeData";
+import { ProductItem, StoreCollection } from "../../data/storeData";
 import ProductCard from "./ProductCard";
 
 interface FeaturedProductsProps {
-  products?: ProductItem[];
+  collections: StoreCollection[];
+  products: ProductItem[];
   loading?: boolean;
   activeCategory: string;
   onSelectCategory: (category: string) => void;
@@ -16,13 +16,23 @@ interface FeaturedProductsProps {
 type SortOption = "featured" | "price-asc" | "price-desc" | "rating";
 
 const FeaturedProducts = ({
-  products = PRODUCTS,
+  collections,
+  products,
   loading = false,
   activeCategory,
   onSelectCategory,
   onQuickView,
 }: FeaturedProductsProps) => {
   const [sortBy, setSortBy] = useState<SortOption>("featured");
+
+  const filterTabs = useMemo(() => {
+    const names = collections.map((c) => c.title);
+    if (names.length === 0) {
+      const fromProducts = Array.from(new Set(products.map((p) => p.category)));
+      return ["All", ...fromProducts];
+    }
+    return ["All", ...names];
+  }, [collections, products]);
 
   const filteredProducts = useMemo(() => {
     const base =
@@ -81,7 +91,7 @@ const FeaturedProducts = ({
 
         {/* Filter Pills */}
         <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-7">
-          {categoryFilters.map((cat) => {
+          {filterTabs.map((cat) => {
             const active = activeCategory === cat;
             return (
               <button
@@ -109,6 +119,18 @@ const FeaturedProducts = ({
                 className="h-80 rounded-2xl border border-store-border bg-white animate-pulse"
               />
             ))}
+          </div>
+        ) : filteredProducts.length === 0 ? (
+          <div className="rounded-3xl bg-white border border-store-border p-10 text-center space-y-2">
+            <h3 className="text-base font-bold text-store-ink">
+              No products in Cloud Firestore yet
+            </h3>
+            <p className="text-sm text-store-muted max-w-md mx-auto">
+              Add your service account key to{" "}
+              <code className="font-mono">Homepage/service-account.json</code>{" "}
+              and run <code className="font-mono">npm run seed:firestore</code>{" "}
+              (or add documents directly in Firebase Console).
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

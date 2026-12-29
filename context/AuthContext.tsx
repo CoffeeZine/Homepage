@@ -1,18 +1,8 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import {
-  GoogleAuthProvider,
-  User,
-  createUserWithEmailAndPassword,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-  updateProfile,
-} from "firebase/auth";
-import { getFirebaseAuth, isFirebaseConfigured } from "../lib/firebase";
-import { upsertUserProfile } from "../lib/storefrontFirestore";
+import type { User } from "firebase/auth";
+import { isFirebaseConfigured } from "../lib/firebase";
 
 interface AuthContextValue {
   user: User | null;
@@ -32,28 +22,45 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isFirebaseConfigured);
 
   useEffect(() => {
-    const auth = getFirebaseAuth();
-    if (!auth) {
+    if (!isFirebaseConfigured) {
       setLoading(false);
       return;
     }
 
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
-    });
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
 
-    return () => unsubscribe();
+    Promise.all([import("firebase/auth"), import("../lib/firebase")]).then(
+      ([{ onAuthStateChanged }, { getFirebaseAuth }]) => {
+        if (!active) return;
+        const auth = getFirebaseAuth();
+        if (!auth) {
+          setLoading(false);
+          return;
+        }
+        unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+          setUser(currentUser);
+          setLoading(false);
+        });
+      }
+    );
+
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, []);
 
   const signInWithEmail = async (email: string, password: string) => {
+    const [{ signInWithEmailAndPassword }, { getFirebaseAuth }] =
+      await Promise.all([import("firebase/auth"), import("../lib/firebase")]);
     const auth = getFirebaseAuth();
     if (!auth) {
       throw new Error(
-        "Firebase is not configured yet. Add your NEXT_PUBLIC_FIREBASE_* keys to .env.local."
+        "Firebase is not configured yet. Add your NEXT_PUBLIC_FIREBASE_* keys to .env."
       );
     }
     await signInWithEmailAndPassword(auth, email, password);
@@ -64,10 +71,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     email: string,
     password: string
   ) => {
+    const [
+      { createUserWithEmailAndPassword, updateProfile },
+      { getFirebaseAuth },
+      { upsertUserProfile },
+    ] = await Promise.all([
+      import("firebase/auth"),
+      import("../lib/firebase"),
+      import("../lib/storefrontFirestore"),
+    ]);
+
     const auth = getFirebaseAuth();
     if (!auth) {
       throw new Error(
-        "Firebase is not configured yet. Add your NEXT_PUBLIC_FIREBASE_* keys to .env.local."
+        "Firebase is not configured yet. Add your NEXT_PUBLIC_FIREBASE_* keys to .env."
       );
     }
     const credential = await createUserWithEmailAndPassword(
@@ -86,10 +103,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const signInWithGoogle = async () => {
+    const [
+      { GoogleAuthProvider, signInWithPopup },
+      { getFirebaseAuth },
+      { upsertUserProfile },
+    ] = await Promise.all([
+      import("firebase/auth"),
+      import("../lib/firebase"),
+      import("../lib/storefrontFirestore"),
+    ]);
+
     const auth = getFirebaseAuth();
     if (!auth) {
       throw new Error(
-        "Firebase is not configured yet. Add your NEXT_PUBLIC_FIREBASE_* keys to .env.local."
+        "Firebase is not configured yet. Add your NEXT_PUBLIC_FIREBASE_* keys to .env."
       );
     }
     const provider = new GoogleAuthProvider();
@@ -102,6 +129,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const logout = async () => {
+    const [{ signOut }, { getFirebaseAuth }] = await Promise.all([
+      import("firebase/auth"),
+      import("../lib/firebase"),
+    ]);
     const auth = getFirebaseAuth();
     if (!auth) return;
     await signOut(auth);

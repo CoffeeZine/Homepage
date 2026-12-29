@@ -1,12 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import {
-  COLLECTIONS,
-  PRODUCTS,
   ProductItem,
   StoreCollection,
-  TESTIMONIALS,
   TestimonialItem,
 } from "../../data/storeData";
 import { fetchStorefrontData } from "../../lib/storefrontFirestore";
@@ -17,13 +15,29 @@ import FeaturedProducts from "./FeaturedProducts";
 import BrandStory from "./BrandStory";
 import TestimonialsSection from "./TestimonialsSection";
 import NewsletterSection from "./NewsletterSection";
-import QuickViewModal from "./QuickViewModal";
 
-const StorefrontHome = () => {
-  const [collections, setCollections] = useState<StoreCollection[]>(COLLECTIONS);
-  const [products, setProducts] = useState<ProductItem[]>(PRODUCTS);
-  const [reviews, setReviews] = useState<TestimonialItem[]>(TESTIMONIALS);
-  const [loadingCatalog, setLoadingCatalog] = useState(false);
+const QuickViewModal = dynamic(() => import("./QuickViewModal"), {
+  ssr: false,
+});
+
+interface StorefrontHomeProps {
+  initialCollections?: StoreCollection[];
+  initialProducts?: ProductItem[];
+  initialReviews?: TestimonialItem[];
+  loadedFromServer?: boolean;
+}
+
+const StorefrontHome = ({
+  initialCollections = [],
+  initialProducts = [],
+  initialReviews = [],
+  loadedFromServer = false,
+}: StorefrontHomeProps) => {
+  const [collections, setCollections] =
+    useState<StoreCollection[]>(initialCollections);
+  const [products, setProducts] = useState<ProductItem[]>(initialProducts);
+  const [reviews, setReviews] = useState<TestimonialItem[]>(initialReviews);
+  const [loadingCatalog, setLoadingCatalog] = useState(!loadedFromServer);
 
   const [activeCategory, setActiveCategory] = useState("All");
   const [quickViewProduct, setQuickViewProduct] = useState<ProductItem | null>(
@@ -31,6 +45,7 @@ const StorefrontHome = () => {
   );
 
   useEffect(() => {
+    if (loadedFromServer) return;
     let mounted = true;
     setLoadingCatalog(true);
     fetchStorefrontData()
@@ -47,7 +62,7 @@ const StorefrontHome = () => {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [loadedFromServer]);
 
   const handleReviewAdded = (newReview: TestimonialItem) => {
     setReviews((prev) => [newReview, ...prev]);
@@ -55,14 +70,16 @@ const StorefrontHome = () => {
 
   return (
     <>
-      <HeroSection featuredProducts={products} />
+      <HeroSection featuredProducts={products} loading={loadingCatalog} />
       <TrustBar />
       <CategoryGrid
         collections={collections}
+        loading={loadingCatalog}
         activeCategory={activeCategory}
         onSelectCategory={setActiveCategory}
       />
       <FeaturedProducts
+        collections={collections}
         products={products}
         loading={loadingCatalog}
         activeCategory={activeCategory}
@@ -71,15 +88,19 @@ const StorefrontHome = () => {
       />
       <BrandStory />
       <TestimonialsSection
+        products={products}
         reviews={reviews}
+        loading={loadingCatalog}
         onReviewAdded={handleReviewAdded}
       />
       <NewsletterSection />
 
-      <QuickViewModal
-        product={quickViewProduct}
-        onClose={() => setQuickViewProduct(null)}
-      />
+      {quickViewProduct && (
+        <QuickViewModal
+          product={quickViewProduct}
+          onClose={() => setQuickViewProduct(null)}
+        />
+      )}
     </>
   );
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { NavLinks } from "../constant";
 import { STORE_CONFIG } from "../data/storeData";
@@ -14,7 +15,10 @@ import {
   SearchIcon,
   UserIcon,
 } from "./store/Icons";
-import SearchModal from "./store/SearchModal";
+
+const SearchModal = dynamic(() => import("./store/SearchModal"), {
+  ssr: false,
+});
 
 const Navbar = () => {
   const { totalItems, openCart } = useCart();
@@ -51,8 +55,8 @@ const Navbar = () => {
             </button>
 
             <Link href="/" className="flex items-center gap-2.5 group">
-              <span className="w-9 h-9 rounded-xl bg-store-forest text-white flex items-center justify-center shadow-sm group-hover:bg-store-forest-dark transition-colors">
-                <BrandLeafIcon className="w-5 h-5 text-[#FFD2B8]" />
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-store-forest to-store-forest-dark text-white flex items-center justify-center shadow-sm ring-1 ring-black/5 group-hover:brightness-110 transition-all">
+                <BrandLeafIcon className="w-5 h-5 text-[#FFE0CC]" />
               </span>
               <span className="block leading-none">
                 <span className="block text-base sm:text-lg font-extrabold tracking-tight text-store-ink">
@@ -158,7 +162,9 @@ const Navbar = () => {
         )}
       </header>
 
-      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      {searchOpen && (
+        <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      )}
     </>
   );
 };

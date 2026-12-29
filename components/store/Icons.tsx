@@ -1,11 +1,23 @@
 import React from "react";
 import { ProductItem } from "../../data/storeData";
 
-export const BrandLeafIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
+export const BrandLeafIcon = ({
+  className = "w-6 h-6",
+  cutoutColor = "#13462E",
+}: {
+  className?: string;
+  cutoutColor?: string;
+}) => (
   <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
     <path
-      d="M16 3L18.6 9.4L24.5 7.5L22.2 13.8L28 16.5L22.4 19.6L23.5 23.4L17.2 22.3V29H14.8V22.3L8.5 23.4L9.6 19.6L4 16.5L9.8 13.8L7.5 7.5L13.4 9.4L16 3Z"
+      d="M16 3.5C16.8 6.2 17.9 8.6 19.3 9.7L23 8.1C22.4 10.4 22.4 12 23.2 13L27.2 13.9C25.5 16.2 23.6 17.8 21.8 18.8L22.7 21.7C20.5 21.2 18.5 21.2 17 21.8V28.5H15V21.8C13.5 21.2 11.5 21.2 9.3 21.7L10.2 18.8C8.4 17.8 6.5 16.2 4.8 13.9L8.8 13C9.6 12 9.6 10.4 9 8.1L12.7 9.7C14.1 8.6 15.2 6.2 16 3.5Z"
       fill="currentColor"
+    />
+    <path
+      d="M16 11.2V19.6M13.3 15.4H18.7"
+      stroke={cutoutColor}
+      strokeWidth="1.9"
+      strokeLinecap="round"
     />
   </svg>
 );

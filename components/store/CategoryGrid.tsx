@@ -1,18 +1,20 @@
 "use client";
 
 import React from "react";
-import { COLLECTIONS, StoreCollection } from "../../data/storeData";
+import { StoreCollection } from "../../data/storeData";
 import { ArrowRightIcon } from "./Icons";
 import ProductVisual from "./ProductVisual";
 
 interface CategoryGridProps {
-  collections?: StoreCollection[];
+  collections: StoreCollection[];
+  loading?: boolean;
   activeCategory: string;
   onSelectCategory: (categoryTitle: string) => void;
 }
 
 const CategoryGrid = ({
-  collections = COLLECTIONS,
+  collections,
+  loading = false,
   activeCategory,
   onSelectCategory,
 }: CategoryGridProps) => {
@@ -53,54 +55,71 @@ const CategoryGrid = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {collections.map((col) => {
-            const isSelected = activeCategory === col.title;
-            const art = iconMapping[col.iconType] || iconMapping.protein;
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-44 rounded-2xl bg-store-cream animate-pulse border border-store-border"
+              />
+            ))}
+          </div>
+        ) : collections.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-store-border bg-store-cream/50 p-8 text-center text-sm text-store-muted">
+            No collections found in Cloud Firestore yet.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {collections.map((col) => {
+              const isSelected = activeCategory === col.title;
+              const art = iconMapping[col.iconType] || iconMapping.protein;
 
-            return (
-              <button
-                key={col.id}
-                type="button"
-                onClick={() => handleSelect(col.title)}
-                className={`group text-left rounded-2xl p-5 border transition-all flex flex-col justify-between ${
-                  col.accentBg
-                } ${
-                  isSelected
-                    ? "border-store-forest ring-2 ring-store-forest/20 shadow-sm"
-                    : "border-store-border/80 hover:border-store-forest/40 hover:shadow-sm"
-                }`}
-              >
-                <span className="flex items-start justify-between gap-2 w-full">
-                  <span
-                    className={`text-xs font-semibold px-2.5 py-1 rounded-full bg-white/80 ${col.accentText}`}
-                  >
-                    {col.itemCount} items
+              return (
+                <button
+                  key={col.id}
+                  type="button"
+                  onClick={() => handleSelect(col.title)}
+                  className={`group text-left rounded-2xl p-5 border transition-all flex flex-col justify-between ${
+                    col.accentBg || "bg-store-cream"
+                  } ${
+                    isSelected
+                      ? "border-store-forest ring-2 ring-store-forest/20 shadow-sm"
+                      : "border-store-border/80 hover:border-store-forest/40 hover:shadow-sm"
+                  }`}
+                >
+                  <span className="flex items-start justify-between gap-2 w-full">
+                    <span
+                      className={`text-xs font-semibold px-2.5 py-1 rounded-full bg-white/80 ${
+                        col.accentText || "text-store-forest"
+                      }`}
+                    >
+                      {col.itemCount} items
+                    </span>
+                    <ProductVisual
+                      packagingType={art.packaging}
+                      accentColor={art.color}
+                      brand="SOS"
+                      alt={col.title}
+                      imageUrl={col.imageUrl}
+                      imagePath={col.imagePath}
+                      className="w-20 h-20 group-hover:scale-105 transition-transform"
+                    />
                   </span>
-                  <ProductVisual
-                    packagingType={art.packaging}
-                    accentColor={art.color}
-                    brand="SOS"
-                    alt={col.title}
-                    imageUrl={col.imageUrl}
-                    imagePath={col.imagePath}
-                    className="w-20 h-20 group-hover:scale-105 transition-transform"
-                  />
-                </span>
 
-                <span className="block mt-4 w-full">
-                  <span className="text-lg font-bold text-store-ink flex items-center justify-between">
-                    <span>{col.title}</span>
-                    <ArrowRightIcon className="w-4 h-4 text-store-muted group-hover:translate-x-1 group-hover:text-store-ink transition-all" />
+                  <span className="block mt-4 w-full">
+                    <span className="text-lg font-bold text-store-ink flex items-center justify-between">
+                      <span>{col.title}</span>
+                      <ArrowRightIcon className="w-4 h-4 text-store-muted group-hover:translate-x-1 group-hover:text-store-ink transition-all" />
+                    </span>
+                    <span className="block text-xs sm:text-sm text-store-muted mt-1 leading-relaxed">
+                      {col.subtitle}
+                    </span>
                   </span>
-                  <span className="block text-xs sm:text-sm text-store-muted mt-1 leading-relaxed">
-                    {col.subtitle}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

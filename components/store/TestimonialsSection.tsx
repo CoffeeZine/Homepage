@@ -1,33 +1,47 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { PRODUCTS, TESTIMONIALS, TestimonialItem } from "../../data/storeData";
+import { ProductItem, TestimonialItem } from "../../data/storeData";
 import { useAuth } from "../../context/AuthContext";
 import { createFirestoreReview } from "../../lib/storefrontFirestore";
 import { CheckIcon, StarIcon } from "./Icons";
 
 interface TestimonialsSectionProps {
-  reviews?: TestimonialItem[];
+  products: ProductItem[];
+  reviews: TestimonialItem[];
+  loading?: boolean;
   onReviewAdded?: (review: TestimonialItem) => void;
 }
 
 const TestimonialsSection = ({
-  reviews = TESTIMONIALS,
+  products,
+  reviews,
+  loading = false,
   onReviewAdded,
 }: TestimonialsSectionProps) => {
   const { user, firebaseReady } = useAuth();
   const [showForm, setShowForm] = useState(false);
-  const [productName, setProductName] = useState(PRODUCTS[0].name);
+  const [productName, setProductName] = useState("");
   const [location, setLocation] = useState("");
   const [rating, setRating] = useState(5);
   const [quote, setQuote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (!productName && products.length > 0) {
+      setProductName(products[0].name);
+    }
+  }, [products, productName]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
+    if (!productName) {
+      setError("Please select a product to review.");
+      return;
+    }
     if (quote.trim().length < 8) {
       setError("Please share at least a short sentence in your review.");
       return;
@@ -50,7 +64,9 @@ const TestimonialsSection = ({
       setShowForm(false);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not submit review right now."
+        err instanceof Error
+          ? err.message
+          : "Could not submit review right now."
       );
     } finally {
       setSubmitting(false);
@@ -117,7 +133,7 @@ const TestimonialsSection = ({
                   onChange={(e) => setProductName(e.target.value)}
                   className="w-full rounded-xl border border-store-border px-3 py-2 text-sm text-store-ink"
                 >
-                  {PRODUCTS.map((p) => (
+                  {products.map((p) => (
                     <option key={p.id} value={p.name}>
                       {p.name}
                     </option>
@@ -168,7 +184,9 @@ const TestimonialsSection = ({
               />
             </div>
 
-            {error && <p className="text-xs font-medium text-store-maple">{error}</p>}
+            {error && (
+              <p className="text-xs font-medium text-store-maple">{error}</p>
+            )}
 
             <button
               type="submit"
@@ -180,43 +198,59 @@ const TestimonialsSection = ({
           </form>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {reviews.map((review) => (
-            <article
-              key={review.id}
-              className="bg-white rounded-2xl p-6 border border-store-border shadow-sm flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <div className="flex items-center gap-0.5 text-amber-500">
-                    {Array.from({ length: review.rating }).map((_, idx) => (
-                      <StarIcon key={idx} className="w-4 h-4" />
-                    ))}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-44 rounded-2xl bg-white border border-store-border animate-pulse"
+              />
+            ))}
+          </div>
+        ) : reviews.length === 0 ? (
+          <div className="rounded-2xl bg-white border border-store-border p-8 text-center text-sm text-store-muted">
+            No customer reviews in Firestore yet. Sign in to share the first
+            review!
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {reviews.map((review) => (
+              <article
+                key={review.id}
+                className="bg-white rounded-2xl p-6 border border-store-border shadow-sm flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <div className="flex items-center gap-0.5 text-amber-500">
+                      {Array.from({ length: review.rating }).map((_, idx) => (
+                        <StarIcon key={idx} className="w-4 h-4" />
+                      ))}
+                    </div>
+                    {review.verified && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-store-forest bg-store-sage px-2.5 py-0.5 rounded-full">
+                        <CheckIcon className="w-3 h-3" />
+                        Verified Buyer
+                      </span>
+                    )}
                   </div>
-                  {review.verified && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-store-forest bg-store-sage px-2.5 py-0.5 rounded-full">
-                      <CheckIcon className="w-3 h-3" />
-                      Verified Buyer
-                    </span>
-                  )}
+
+                  <p className="text-sm text-store-ink leading-relaxed">
+                    &ldquo;{review.quote}&rdquo;
+                  </p>
                 </div>
 
-                <p className="text-sm text-store-ink leading-relaxed">
-                  &ldquo;{review.quote}&rdquo;
-                </p>
-              </div>
-
-              <div className="mt-5 pt-4 border-t border-store-border">
-                <p className="text-sm font-bold text-store-ink">
-                  {review.author}
-                </p>
-                <p className="text-xs text-store-muted">
-                  {review.location} • {review.productName}
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
+                <div className="mt-5 pt-4 border-t border-store-border">
+                  <p className="text-sm font-bold text-store-ink">
+                    {review.author}
+                  </p>
+                  <p className="text-xs text-store-muted">
+                    {review.location} • {review.productName}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

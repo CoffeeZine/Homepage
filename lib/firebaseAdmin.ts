@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import {
   App,
   applicationDefault,
@@ -16,11 +18,14 @@ const projectId =
 const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
 const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
 const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
+const localServiceAccountPath = path.join(process.cwd(), "service-account.json");
+const hasLocalServiceAccount = fs.existsSync(localServiceAccountPath);
 
 export const isFirebaseAdminConfigured = Boolean(
   serviceAccountJson ||
     (projectId && clientEmail && privateKey) ||
-    process.env.GOOGLE_APPLICATION_CREDENTIALS
+    process.env.GOOGLE_APPLICATION_CREDENTIALS ||
+    hasLocalServiceAccount
 );
 
 function getAdminApp(): App | null {
@@ -45,6 +50,16 @@ function getAdminApp(): App | null {
           privateKey,
         }),
         projectId,
+      });
+    }
+
+    if (hasLocalServiceAccount) {
+      const parsed = JSON.parse(
+        fs.readFileSync(localServiceAccountPath, "utf8")
+      );
+      return initializeApp({
+        credential: cert(parsed),
+        projectId: parsed.project_id || projectId,
       });
     }
 

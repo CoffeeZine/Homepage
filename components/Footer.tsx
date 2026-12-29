@@ -12,8 +12,8 @@ const Footer = () => (
         {/* Brand Column */}
         <div className="md:col-span-5 space-y-4">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-store-forest text-white flex items-center justify-center">
-              <BrandLeafIcon className="w-5 h-5 text-[#FFD2B8]" />
+            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-store-forest to-store-forest-dark text-white flex items-center justify-center ring-1 ring-white/15">
+              <BrandLeafIcon className="w-5 h-5 text-[#FFE0CC]" />
             </span>
             <span className="text-lg font-extrabold tracking-tight">
               {STORE_CONFIG.brandName}

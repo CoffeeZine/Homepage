@@ -28,8 +28,6 @@
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
-    "lib/mongodb.js",
-    "app/api/auth/[...nextauth]/router.js",
     ".next/types/**/*.ts"
   ],
   "exclude": [

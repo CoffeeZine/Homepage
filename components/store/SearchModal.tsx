@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { PRODUCTS, ProductItem, STORE_CONFIG } from "../../data/storeData";
+import { ProductItem, STORE_CONFIG } from "../../data/storeData";
 import { useCart } from "../../context/CartContext";
 import { fetchStorefrontData } from "../../lib/storefrontFirestore";
 import { CloseIcon, PlusIcon, SearchIcon } from "./Icons";
@@ -14,15 +14,21 @@ interface SearchModalProps {
 
 const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
   const [query, setQuery] = useState("");
-  const [catalog, setCatalog] = useState<ProductItem[]>(PRODUCTS);
+  const [catalog, setCatalog] = useState<ProductItem[]>([]);
+  const [loading, setLoading] = useState(false);
   const { addItem } = useCart();
 
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
-    fetchStorefrontData().then((bundle) => {
-      if (active) setCatalog(bundle.products);
-    });
+    setLoading(true);
+    fetchStorefrontData()
+      .then((bundle) => {
+        if (active) setCatalog(bundle.products);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -80,13 +86,21 @@ const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
         </div>
 
         <div className="max-h-96 overflow-y-auto divide-y divide-store-border">
-          {results.length === 0 ? (
+          {loading ? (
+            <div className="py-10 text-center text-sm text-store-muted">
+              Loading Firestore catalog...
+            </div>
+          ) : results.length === 0 ? (
             <div className="py-12 text-center px-6">
               <p className="text-sm font-semibold text-store-ink">
-                No products found for &ldquo;{query}&rdquo;
+                {query
+                  ? `No products found for "${query}"`
+                  : "No products in Cloud Firestore yet"}
               </p>
               <p className="text-xs text-store-muted mt-1">
-                Try searching for Whey, Creatine, Vitamins, Sunscreen, or Bath.
+                {query
+                  ? "Try searching for Whey, Creatine, Vitamins, Sunscreen, or Bath."
+                  : "Seed your Firestore products collection to enable search."}
               </p>
             </div>
           ) : (

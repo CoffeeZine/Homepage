@@ -67,17 +67,29 @@ function initAdmin() {
     return;
   }
 
-  if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+  const localKeyPath = path.join(projectRoot, "service-account.json");
+  if (fs.existsSync(localKeyPath)) {
+    const parsed = JSON.parse(fs.readFileSync(localKeyPath, "utf8"));
     initializeApp({
-      credential: applicationDefault(),
-      projectId,
+      credential: cert(parsed),
+      projectId: parsed.project_id || projectId,
     });
     return;
   }
 
-  throw new Error(
-    "Missing Firebase Admin credentials. Set GOOGLE_APPLICATION_CREDENTIALS, FIREBASE_SERVICE_ACCOUNT_KEY, or FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY in .env."
-  );
+  try {
+    initializeApp({
+      credential: applicationDefault(),
+      projectId,
+    });
+  } catch {
+    throw new Error(
+      `Missing Firebase Admin credentials.\n` +
+        `1. Open https://console.firebase.google.com/project/${projectId}/settings/serviceaccounts/adminsdk\n` +
+        `2. Click "Generate new private key" and save the file as Homepage/service-account.json\n` +
+        `3. Re-run: npm run seed:firestore`
+    );
+  }
 }
 
 async function seed() {

@@ -1,23 +1,23 @@
 "use client";
 
 import React from "react";
-import { PRODUCTS, ProductItem, STORE_CONFIG } from "../../data/storeData";
+import { ProductItem, STORE_CONFIG } from "../../data/storeData";
 import { useCart } from "../../context/CartContext";
-import {
-  ArrowRightIcon,
-  BrandLeafIcon,
-  StarIcon,
-} from "./Icons";
+import { ArrowRightIcon, BrandLeafIcon, StarIcon } from "./Icons";
 import ProductVisual from "./ProductVisual";
 
+interface HeroSectionProps {
+  featuredProducts: ProductItem[];
+  loading?: boolean;
+}
+
 const HeroSection = ({
-  featuredProducts = PRODUCTS,
-}: {
-  featuredProducts?: ProductItem[];
-}) => {
+  featuredProducts,
+  loading = false,
+}: HeroSectionProps) => {
   const { addItem } = useCart();
-  const heroFeatured = featuredProducts[0] || PRODUCTS[0];
-  const heroSecondary = featuredProducts[3] || featuredProducts[1] || PRODUCTS[3];
+  const heroFeatured = featuredProducts[0];
+  const heroSecondary = featuredProducts[3] || featuredProducts[1];
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-store-cream via-white to-store-sage border-b border-store-border">
@@ -26,7 +26,10 @@ const HeroSection = ({
           {/* Left Copy */}
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-store-sage border border-store-forest/15 text-store-forest text-xs font-semibold uppercase tracking-wider">
-              <BrandLeafIcon className="w-4 h-4 text-store-maple" />
+              <BrandLeafIcon
+                className="w-4 h-4 text-store-maple"
+                cutoutColor="#EEF4F0"
+              />
               <span>{STORE_CONFIG.brandTagline}</span>
             </div>
 
@@ -56,16 +59,28 @@ const HeroSection = ({
 
             <div className="grid grid-cols-3 gap-4 pt-4 max-w-lg border-t border-store-border/80">
               <div>
-                <p className="text-xl sm:text-2xl font-bold text-store-ink">4.9 / 5</p>
-                <p className="text-xs text-store-muted">Verified customer rating</p>
+                <p className="text-xl sm:text-2xl font-bold text-store-ink">
+                  4.9 / 5
+                </p>
+                <p className="text-xs text-store-muted">
+                  Verified customer rating
+                </p>
               </div>
               <div>
-                <p className="text-xl sm:text-2xl font-bold text-store-ink">100%</p>
-                <p className="text-xs text-store-muted">Transparent clean labels</p>
+                <p className="text-xl sm:text-2xl font-bold text-store-ink">
+                  100%
+                </p>
+                <p className="text-xs text-store-muted">
+                  Transparent clean labels
+                </p>
               </div>
               <div>
-                <p className="text-xl sm:text-2xl font-bold text-store-ink">$100+</p>
-                <p className="text-xs text-store-muted">Free standard shipping</p>
+                <p className="text-xl sm:text-2xl font-bold text-store-ink">
+                  $100+
+                </p>
+                <p className="text-xs text-store-muted">
+                  Free standard shipping
+                </p>
               </div>
             </div>
           </div>
@@ -73,87 +88,122 @@ const HeroSection = ({
           {/* Right Product Spotlight Cards */}
           <div className="lg:col-span-5">
             <div className="relative rounded-3xl bg-white border border-store-border p-6 sm:p-8 shadow-sm">
-              <div className="flex items-center justify-between mb-5">
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-store-maple-soft text-store-maple">
-                  Featured Everyday Duo
-                </span>
-                <div className="flex items-center gap-1 text-amber-500 text-xs font-semibold">
-                  <StarIcon className="w-4 h-4" />
-                  <span className="text-store-ink">{heroFeatured.rating}</span>
-                  <span className="text-store-muted">({heroFeatured.reviewCount})</span>
+              {loading ? (
+                <div className="space-y-4 animate-pulse">
+                  <div className="h-5 w-40 bg-store-cream rounded-full" />
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="h-48 rounded-2xl bg-store-cream" />
+                    <div className="h-48 rounded-2xl bg-store-cream" />
+                  </div>
+                  <div className="h-10 rounded-full bg-store-cream" />
                 </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 items-stretch">
-                {/* Primary Spotlight */}
-                <div className="rounded-2xl bg-store-sage/70 p-4 flex flex-col items-center text-center border border-store-forest/10">
-                  <ProductVisual
-                    packagingType={heroFeatured.packagingType}
-                    accentColor={heroFeatured.accentColor}
-                    brand={heroFeatured.brand}
-                    alt={heroFeatured.name}
-                    imageUrl={heroFeatured.imageUrl}
-                    imagePath={heroFeatured.imagePath}
-                    className="w-24 h-24 sm:w-28 sm:h-28"
-                  />
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-store-forest mt-2">
-                    {heroFeatured.brand}
-                  </p>
-                  <p className="text-sm font-bold text-store-ink line-clamp-2 mt-0.5">
-                    {heroFeatured.name}
-                  </p>
-                  <div className="mt-auto pt-3 flex items-center gap-2">
-                    <span className="text-sm font-bold text-store-ink">
-                      ${heroFeatured.price.toFixed(2)}
+              ) : heroFeatured ? (
+                <>
+                  <div className="flex items-center justify-between mb-5">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-store-maple-soft text-store-maple">
+                      Featured Everyday Duo
                     </span>
-                    {heroFeatured.compareAtPrice && (
-                      <span className="text-xs text-store-muted line-through">
-                        ${heroFeatured.compareAtPrice.toFixed(2)}
+                    <div className="flex items-center gap-1 text-amber-500 text-xs font-semibold">
+                      <StarIcon className="w-4 h-4" />
+                      <span className="text-store-ink">
+                        {heroFeatured.rating}
                       </span>
+                      <span className="text-store-muted">
+                        ({heroFeatured.reviewCount})
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4 items-stretch">
+                    {/* Primary Spotlight */}
+                    <div className="rounded-2xl bg-store-sage/70 p-4 flex flex-col items-center text-center border border-store-forest/10">
+                      <ProductVisual
+                        packagingType={heroFeatured.packagingType}
+                        accentColor={heroFeatured.accentColor}
+                        brand={heroFeatured.brand}
+                        alt={heroFeatured.name}
+                        imageUrl={heroFeatured.imageUrl}
+                        imagePath={heroFeatured.imagePath}
+                        className="w-24 h-24 sm:w-28 sm:h-28"
+                      />
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-store-forest mt-2">
+                        {heroFeatured.brand}
+                      </p>
+                      <p className="text-sm font-bold text-store-ink line-clamp-2 mt-0.5">
+                        {heroFeatured.name}
+                      </p>
+                      <div className="mt-auto pt-3 flex items-center gap-2">
+                        <span className="text-sm font-bold text-store-ink">
+                          ${heroFeatured.price.toFixed(2)}
+                        </span>
+                        {heroFeatured.compareAtPrice && (
+                          <span className="text-xs text-store-muted line-through">
+                            ${heroFeatured.compareAtPrice.toFixed(2)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Secondary Spotlight */}
+                    {heroSecondary ? (
+                      <div className="rounded-2xl bg-store-maple-soft/70 p-4 flex flex-col items-center text-center border border-store-maple/10">
+                        <ProductVisual
+                          packagingType={heroSecondary.packagingType}
+                          accentColor={heroSecondary.accentColor}
+                          brand={heroSecondary.brand}
+                          alt={heroSecondary.name}
+                          imageUrl={heroSecondary.imageUrl}
+                          imagePath={heroSecondary.imagePath}
+                          className="w-24 h-24 sm:w-28 sm:h-28"
+                        />
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-store-maple mt-2">
+                          {heroSecondary.brand}
+                        </p>
+                        <p className="text-sm font-bold text-store-ink line-clamp-2 mt-0.5">
+                          {heroSecondary.name}
+                        </p>
+                        <div className="mt-auto pt-3">
+                          <span className="text-sm font-bold text-store-ink">
+                            ${heroSecondary.price.toFixed(2)}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="rounded-2xl bg-store-cream p-4 flex items-center justify-center text-xs text-store-muted text-center">
+                        Add more products in Firestore to feature a bundle duo.
+                      </div>
                     )}
                   </div>
-                </div>
 
-                {/* Secondary Spotlight */}
-                <div className="rounded-2xl bg-store-maple-soft/70 p-4 flex flex-col items-center text-center border border-store-maple/10">
-                  <ProductVisual
-                    packagingType={heroSecondary.packagingType}
-                    accentColor={heroSecondary.accentColor}
-                    brand={heroSecondary.brand}
-                    alt={heroSecondary.name}
-                    imageUrl={heroSecondary.imageUrl}
-                    imagePath={heroSecondary.imagePath}
-                    className="w-24 h-24 sm:w-28 sm:h-28"
-                  />
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-store-maple mt-2">
-                    {heroSecondary.brand}
-                  </p>
-                  <p className="text-sm font-bold text-store-ink line-clamp-2 mt-0.5">
-                    {heroSecondary.name}
-                  </p>
-                  <div className="mt-auto pt-3">
-                    <span className="text-sm font-bold text-store-ink">
-                      ${heroSecondary.price.toFixed(2)}
-                    </span>
+                  <div className="mt-5 pt-5 border-t border-store-border flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-xs text-store-muted">
+                        Start your daily routine
+                      </p>
+                      <p className="text-sm font-semibold text-store-ink">
+                        Quick-add {heroFeatured.name}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => addItem(heroFeatured)}
+                      className="px-4 py-2.5 rounded-full bg-store-ink hover:bg-store-forest text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+                    >
+                      + Quick Add
+                    </button>
                   </div>
-                </div>
-              </div>
-
-              <div className="mt-5 pt-5 border-t border-store-border flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs text-store-muted">Start your daily routine</p>
-                  <p className="text-sm font-semibold text-store-ink">
-                    Quick-add top protein isolate
+                </>
+              ) : (
+                <div className="py-12 text-center space-y-2">
+                  <p className="text-sm font-bold text-store-ink">
+                    Storefront Ready for Firestore Products
+                  </p>
+                  <p className="text-xs text-store-muted">
+                    Seed your <code className="font-mono">products</code>{" "}
+                    collection in Cloud Firestore to display featured items here.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => addItem(heroFeatured)}
-                  className="px-4 py-2.5 rounded-full bg-store-ink hover:bg-store-forest text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
-                >
-                  + Quick Add
-                </button>
-              </div>
+              )}
             </div>
           </div>
         </div>
