@@ -37,7 +37,9 @@ const StorefrontHome = ({
     useState<StoreCollection[]>(initialCollections);
   const [products, setProducts] = useState<ProductItem[]>(initialProducts);
   const [reviews, setReviews] = useState<TestimonialItem[]>(initialReviews);
-  const [loadingCatalog, setLoadingCatalog] = useState(!loadedFromServer);
+  const [loadingCatalog, setLoadingCatalog] = useState(
+    !loadedFromServer && initialProducts.length === 0
+  );
 
   const [activeCategory, setActiveCategory] = useState("All");
   const [quickViewProduct, setQuickViewProduct] = useState<ProductItem | null>(
@@ -47,7 +49,9 @@ const StorefrontHome = ({
   useEffect(() => {
     if (loadedFromServer) return;
     let mounted = true;
-    setLoadingCatalog(true);
+    if (initialProducts.length === 0) {
+      setLoadingCatalog(true);
+    }
     fetchStorefrontData()
       .then((bundle) => {
         if (!mounted) return;
@@ -62,7 +66,7 @@ const StorefrontHome = ({
     return () => {
       mounted = false;
     };
-  }, [loadedFromServer]);
+  }, [loadedFromServer, initialProducts.length]);
 
   const handleReviewAdded = (newReview: TestimonialItem) => {
     setReviews((prev) => [newReview, ...prev]);

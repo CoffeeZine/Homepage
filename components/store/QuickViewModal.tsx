@@ -38,28 +38,28 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-label={product.name}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden grid md:grid-cols-2 relative"
+        className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto bg-white rounded-3xl shadow-2xl grid md:grid-cols-2 relative"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close product modal"
-          className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/90 hover:bg-store-cream text-store-ink border border-store-border"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 p-2.5 rounded-full bg-white/95 hover:bg-store-cream text-store-ink border border-store-border shadow-sm"
         >
           <CloseIcon className="w-4 h-4" />
         </button>
 
         {/* Left Artwork */}
         <div
-          className="p-8 flex flex-col items-center justify-center min-h-[260px]"
+          className="p-6 sm:p-8 flex flex-col items-center justify-center min-h-[190px] sm:min-h-[260px]"
           style={{ backgroundColor: product.surfaceColor }}
         >
           <ProductVisual
@@ -69,7 +69,7 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
             alt={product.name}
             imageUrl={product.imageUrl}
             imagePath={product.imagePath}
-            className="w-44 h-44"
+            className="w-32 h-32 sm:w-44 sm:h-44"
           />
           <div className="mt-4 flex flex-wrap justify-center gap-1.5">
             {product.highlights.map((item) => (
@@ -85,7 +85,7 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
         </div>
 
         {/* Right Details */}
-        <div className="p-6 sm:p-8 flex flex-col justify-between space-y-5">
+        <div className="p-5 sm:p-8 flex flex-col justify-between space-y-5">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-store-forest">

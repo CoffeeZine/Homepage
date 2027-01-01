@@ -55,7 +55,7 @@ const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/50 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-4 sm:pt-24 px-3 sm:px-4 bg-black/50 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-label="Search store products"
@@ -65,7 +65,7 @@ const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
         className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-store-border"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-store-border">
+        <div className="flex items-center gap-3 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-store-border">
           <SearchIcon className="w-5 h-5 text-store-muted shrink-0" />
           <input
             type="text"
@@ -73,19 +73,19 @@ const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search whey protein, vitamins, toothpaste tabs, bath soak..."
-            className="flex-1 text-sm sm:text-base text-store-ink placeholder:text-store-muted focus:outline-none"
+            className="flex-1 text-base text-store-ink placeholder:text-store-muted focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="p-1.5 rounded-full hover:bg-store-cream text-store-muted hover:text-store-ink"
+            className="p-2 rounded-full hover:bg-store-cream text-store-muted hover:text-store-ink"
           >
             <CloseIcon className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="max-h-96 overflow-y-auto divide-y divide-store-border">
+        <div className="max-h-[55dvh] sm:max-h-96 overflow-y-auto divide-y divide-store-border">
           {loading ? (
             <div className="py-10 text-center text-sm text-store-muted">
               Loading Firestore catalog...

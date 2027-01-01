@@ -127,7 +127,7 @@ const CartDrawer = () => {
       onClick={handleClose}
     >
       <div
-        className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col"
+        className="w-full max-w-md bg-white h-[100dvh] shadow-2xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -263,7 +263,7 @@ const CartDrawer = () => {
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Claire Martin"
-                  className="w-full rounded-xl border border-store-border px-3.5 py-2.5 text-sm text-store-ink focus:outline-none focus:border-store-forest"
+                  className="w-full rounded-xl border border-store-border px-3.5 py-2.5 text-base sm:text-sm text-store-ink focus:outline-none focus:border-store-forest"
                 />
               </div>
 
@@ -277,7 +277,7 @@ const CartDrawer = () => {
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-store-border px-3.5 py-2.5 text-sm text-store-ink focus:outline-none focus:border-store-forest"
+                  className="w-full rounded-xl border border-store-border px-3.5 py-2.5 text-base sm:text-sm text-store-ink focus:outline-none focus:border-store-forest"
                 />
               </div>
 
@@ -290,7 +290,7 @@ const CartDrawer = () => {
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
                   placeholder="123 Maple Ave, Toronto, ON"
-                  className="w-full rounded-xl border border-store-border px-3.5 py-2 text-sm text-store-ink focus:outline-none focus:border-store-forest"
+                  className="w-full rounded-xl border border-store-border px-3.5 py-2 text-base sm:text-sm text-store-ink focus:outline-none focus:border-store-forest"
                 />
               </div>
 
@@ -302,7 +302,7 @@ const CartDrawer = () => {
             items.map((item) => (
               <div
                 key={item.key}
-                className="flex gap-4 p-3.5 rounded-2xl border border-store-border bg-white"
+                className="flex gap-3.5 sm:gap-4 p-3.5 rounded-2xl border border-store-border bg-white"
               >
                 <div
                   className="w-20 h-20 rounded-xl flex items-center justify-center shrink-0"
@@ -321,20 +321,22 @@ const CartDrawer = () => {
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-store-forest">
                         {item.brand}
                       </p>
                       <h4 className="text-sm font-bold text-store-ink truncate">
                         {item.name}
                       </h4>
-                      <p className="text-xs text-store-muted">{item.variant}</p>
+                      <p className="text-xs text-store-muted truncate">
+                        {item.variant}
+                      </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => removeItem(item.key)}
                       aria-label={`Remove ${item.name}`}
-                      className="text-store-muted hover:text-store-maple p-1 transition-colors"
+                      className="text-store-muted hover:text-store-maple p-2 -mr-1 -mt-1 transition-colors shrink-0"
                     >
                       <TrashIcon className="w-4 h-4" />
                     </button>
@@ -348,7 +350,7 @@ const CartDrawer = () => {
                           updateQuantity(item.key, item.quantity - 1)
                         }
                         aria-label="Decrease quantity"
-                        className="p-1.5 text-store-muted hover:text-store-ink"
+                        className="p-2 text-store-muted hover:text-store-ink"
                       >
                         <MinusIcon className="w-3.5 h-3.5" />
                       </button>
@@ -361,7 +363,7 @@ const CartDrawer = () => {
                           updateQuantity(item.key, item.quantity + 1)
                         }
                         aria-label="Increase quantity"
-                        className="p-1.5 text-store-muted hover:text-store-ink"
+                        className="p-2 text-store-muted hover:text-store-ink"
                       >
                         <PlusIcon className="w-3.5 h-3.5" />
                       </button>
@@ -380,7 +382,7 @@ const CartDrawer = () => {
 
         {/* Footer */}
         {items.length > 0 && !confirmation && (
-          <div className="px-6 py-5 border-t border-store-border bg-store-cream/60 space-y-4">
+          <div className="px-6 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] border-t border-store-border bg-store-cream/60 space-y-4">
             <div className="space-y-1.5 text-sm">
               <div className="flex items-center justify-between text-store-muted">
                 <span>Shipping</span>

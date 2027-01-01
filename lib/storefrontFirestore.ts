@@ -10,8 +10,11 @@ import {
   where,
 } from "firebase/firestore";
 import {
+  COLLECTIONS,
+  PRODUCTS,
   ProductItem,
   StoreCollection,
+  TESTIMONIALS,
   TestimonialItem,
 } from "../data/storeData";
 import { getFirebaseDb, isFirebaseConfigured } from "./firebase";
@@ -27,9 +30,9 @@ export async function fetchStorefrontData(): Promise<StorefrontDataBundle> {
   const db = getFirebaseDb();
   if (!isFirebaseConfigured || !db) {
     return {
-      collections: [],
-      products: [],
-      reviews: [],
+      collections: COLLECTIONS,
+      products: PRODUCTS,
+      reviews: TESTIMONIALS,
       source: "unconfigured",
     };
   }
@@ -57,16 +60,16 @@ export async function fetchStorefrontData(): Promise<StorefrontDataBundle> {
     }));
 
     return {
-      collections,
-      products,
-      reviews,
+      collections: collections.length > 0 ? collections : COLLECTIONS,
+      products: products.length > 0 ? products : PRODUCTS,
+      reviews: reviews.length > 0 ? reviews : TESTIMONIALS,
       source: "firestore",
     };
   } catch {
     return {
-      collections: [],
-      products: [],
-      reviews: [],
+      collections: COLLECTIONS,
+      products: PRODUCTS,
+      reviews: TESTIMONIALS,
       source: "error",
     };
   }

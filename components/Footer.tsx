@@ -65,7 +65,7 @@ const Footer = () => (
       <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
         <p>© 2026 {STORE_CONFIG.brandName}. All rights reserved.</p>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2">
           {PAYMENT_METHODS.map((method) => (
             <span
               key={method}

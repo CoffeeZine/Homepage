@@ -1,6 +1,9 @@
 import {
+  COLLECTIONS,
+  PRODUCTS,
   ProductItem,
   StoreCollection,
+  TESTIMONIALS,
   TestimonialItem,
 } from "../data/storeData";
 import { getAdminDb } from "./firebaseAdmin";
@@ -12,15 +15,17 @@ export interface ServerStorefrontBundle {
   loadedFromServer: boolean;
 }
 
+const LOCAL_FALLBACK_BUNDLE: ServerStorefrontBundle = {
+  collections: COLLECTIONS,
+  products: PRODUCTS,
+  reviews: TESTIMONIALS,
+  loadedFromServer: false,
+};
+
 export async function fetchServerStorefrontData(): Promise<ServerStorefrontBundle> {
   const adminDb = getAdminDb();
   if (!adminDb) {
-    return {
-      collections: [],
-      products: [],
-      reviews: [],
-      loadedFromServer: false,
-    };
+    return LOCAL_FALLBACK_BUNDLE;
   }
 
   try {
@@ -88,17 +93,12 @@ export async function fetchServerStorefrontData(): Promise<ServerStorefrontBundl
     });
 
     return {
-      collections,
-      products,
-      reviews,
+      collections: collections.length > 0 ? collections : COLLECTIONS,
+      products: products.length > 0 ? products : PRODUCTS,
+      reviews: reviews.length > 0 ? reviews : TESTIMONIALS,
       loadedFromServer: true,
     };
   } catch {
-    return {
-      collections: [],
-      products: [],
-      reviews: [],
-      loadedFromServer: false,
-    };
+    return LOCAL_FALLBACK_BUNDLE;
   }
 }

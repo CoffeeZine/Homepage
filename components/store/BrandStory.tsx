@@ -4,7 +4,7 @@ import { ArrowRightIcon, BrandLeafIcon, CheckIcon } from "./Icons";
 
 const BrandStory = () => {
   return (
-    <section id="our-story" className="py-14 sm:py-20 bg-white">
+    <section id="our-story" className="scroll-mt-16 py-14 sm:py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Visual Card */}

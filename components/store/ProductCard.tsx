@@ -53,7 +53,7 @@ const ProductCard = ({ product, onQuickView }: ProductCardProps) => {
             e.stopPropagation();
             onQuickView(product);
           }}
-          className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-white/95 text-store-ink text-xs font-semibold shadow-sm border border-store-border hover:bg-store-ink hover:text-white"
+          className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-white/95 text-store-ink text-xs font-semibold shadow-sm border border-store-border hover:bg-store-ink hover:text-white"
         >
           Quick View
         </button>

@@ -76,7 +76,7 @@ const TestimonialsSection = ({
   return (
     <section
       id="reviews"
-      className="py-14 sm:py-16 bg-store-sage/50 border-t border-store-border"
+      className="scroll-mt-16 py-14 sm:py-16 bg-store-sage/50 border-t border-store-border"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
@@ -118,7 +118,7 @@ const TestimonialsSection = ({
         {showForm && user && (
           <form
             onSubmit={handleSubmit}
-            className="mb-8 rounded-2xl bg-white border border-store-border p-6 space-y-4 max-w-2xl"
+            className="mb-8 rounded-2xl bg-white border border-store-border p-5 sm:p-6 space-y-4 max-w-2xl"
           >
             <h3 className="text-base font-bold text-store-ink">
               Share your experience
@@ -131,7 +131,7 @@ const TestimonialsSection = ({
                 <select
                   value={productName}
                   onChange={(e) => setProductName(e.target.value)}
-                  className="w-full rounded-xl border border-store-border px-3 py-2 text-sm text-store-ink"
+                  className="w-full rounded-xl border border-store-border px-3 py-2 text-base sm:text-sm text-store-ink"
                 >
                   {products.map((p) => (
                     <option key={p.id} value={p.name}>
@@ -147,7 +147,7 @@ const TestimonialsSection = ({
                 <select
                   value={rating}
                   onChange={(e) => setRating(Number(e.target.value))}
-                  className="w-full rounded-xl border border-store-border px-3 py-2 text-sm text-store-ink"
+                  className="w-full rounded-xl border border-store-border px-3 py-2 text-base sm:text-sm text-store-ink"
                 >
                   {[5, 4, 3, 2, 1].map((n) => (
                     <option key={n} value={n}>
@@ -167,7 +167,7 @@ const TestimonialsSection = ({
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="e.g., Toronto, ON"
-                className="w-full rounded-xl border border-store-border px-3 py-2 text-sm text-store-ink"
+                className="w-full rounded-xl border border-store-border px-3 py-2 text-base sm:text-sm text-store-ink"
               />
             </div>
 
@@ -180,7 +180,7 @@ const TestimonialsSection = ({
                 value={quote}
                 onChange={(e) => setQuote(e.target.value)}
                 placeholder="How has this fit into your daily routine?"
-                className="w-full rounded-xl border border-store-border px-3 py-2 text-sm text-store-ink"
+                className="w-full rounded-xl border border-store-border px-3 py-2 text-base sm:text-sm text-store-ink"
               />
             </div>
 

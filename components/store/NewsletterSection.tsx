@@ -44,10 +44,10 @@ const NewsletterSection = () => {
   return (
     <section
       id="newsletter"
-      className="py-14 sm:py-16 bg-white border-t border-store-border"
+      className="scroll-mt-16 py-14 sm:py-16 bg-white border-t border-store-border"
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl bg-store-cream border border-store-border p-8 sm:p-12 text-center">
+        <div className="rounded-3xl bg-store-cream border border-store-border p-6 sm:p-12 text-center">
           <p className="text-xs font-semibold uppercase tracking-widest text-store-maple">
             Stay Connected
           </p>
@@ -76,7 +76,7 @@ const NewsletterSection = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email address"
                 aria-label="Email address"
-                className="flex-1 rounded-full border border-store-border bg-white px-5 py-3 text-sm text-store-ink placeholder:text-store-muted focus:outline-none focus:border-store-forest"
+                className="flex-1 rounded-full border border-store-border bg-white px-5 py-3 text-base sm:text-sm text-store-ink placeholder:text-store-muted focus:outline-none focus:border-store-forest"
               />
               <button
                 type="submit"
