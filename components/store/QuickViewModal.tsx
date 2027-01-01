@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { ProductItem, STORE_CONFIG } from "../../data/storeData";
 import { useCart } from "../../context/CartContext";
 import {
@@ -152,37 +153,47 @@ const QuickViewModal = ({ product, onClose }: QuickViewModalProps) => {
           </div>
 
           {/* Quantity + Add */}
-          <div className="pt-4 border-t border-store-border flex items-center gap-3">
-            <div className="inline-flex items-center rounded-full border border-store-border px-1">
+          <div className="pt-4 border-t border-store-border space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="inline-flex items-center rounded-full border border-store-border px-1">
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
+                  className="p-2 text-store-muted hover:text-store-ink"
+                >
+                  <MinusIcon className="w-3.5 h-3.5" />
+                </button>
+                <span className="px-3 text-sm font-bold text-store-ink">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => q + 1)}
+                  aria-label="Increase quantity"
+                  className="p-2 text-store-muted hover:text-store-ink"
+                >
+                  <PlusIcon className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                aria-label="Decrease quantity"
-                className="p-2 text-store-muted hover:text-store-ink"
+                onClick={handleAdd}
+                className="flex-1 py-3 rounded-full bg-store-forest hover:bg-store-forest-dark text-white text-sm font-bold transition-colors"
               >
-                <MinusIcon className="w-3.5 h-3.5" />
-              </button>
-              <span className="px-3 text-sm font-bold text-store-ink">
-                {quantity}
-              </span>
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => q + 1)}
-                aria-label="Increase quantity"
-                className="p-2 text-store-muted hover:text-store-ink"
-              >
-                <PlusIcon className="w-3.5 h-3.5" />
+                Add to Cart · {STORE_CONFIG.currencySymbol}
+                {(product.price * quantity).toFixed(2)}
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={handleAdd}
-              className="flex-1 py-3 rounded-full bg-store-forest hover:bg-store-forest-dark text-white text-sm font-bold transition-colors"
+            <Link
+              href={`/products/${product.slug}`}
+              onClick={onClose}
+              className="block text-center text-xs font-semibold text-store-forest hover:underline"
             >
-              Add to Cart · {STORE_CONFIG.currencySymbol}
-              {(product.price * quantity).toFixed(2)}
-            </button>
+              View full product details →
+            </Link>
           </div>
         </div>
       </div>

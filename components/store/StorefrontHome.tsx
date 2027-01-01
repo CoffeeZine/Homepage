@@ -25,6 +25,7 @@ interface StorefrontHomeProps {
   initialProducts?: ProductItem[];
   initialReviews?: TestimonialItem[];
   loadedFromServer?: boolean;
+  authorBioSlot?: React.ReactNode;
 }
 
 const StorefrontHome = ({
@@ -32,6 +33,7 @@ const StorefrontHome = ({
   initialProducts = [],
   initialReviews = [],
   loadedFromServer = false,
+  authorBioSlot,
 }: StorefrontHomeProps) => {
   const [collections, setCollections] =
     useState<StoreCollection[]>(initialCollections);
@@ -91,6 +93,7 @@ const StorefrontHome = ({
         onQuickView={setQuickViewProduct}
       />
       <BrandStory />
+      {authorBioSlot}
       <TestimonialsSection
         products={products}
         reviews={reviews}

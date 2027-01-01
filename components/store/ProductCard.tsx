@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { ProductItem, STORE_CONFIG } from "../../data/storeData";
 import { useCart } from "../../context/CartContext";
 import { PlusIcon, StarIcon } from "./Icons";
@@ -41,7 +42,7 @@ const ProductCard = ({ product, onQuickView }: ProductCardProps) => {
           packagingType={product.packagingType}
           accentColor={product.accentColor}
           brand={product.brand}
-          alt={product.name}
+          alt={`${product.brand} ${product.name}`}
           imageUrl={product.imageUrl}
           imagePath={product.imagePath}
           className="w-32 h-32 group-hover:scale-105 transition-transform duration-300"
@@ -75,13 +76,12 @@ const ProductCard = ({ product, onQuickView }: ProductCardProps) => {
         </div>
 
         <h3 className="mt-1.5 text-base font-bold text-store-ink leading-snug">
-          <button
-            type="button"
-            onClick={() => onQuickView(product)}
+          <Link
+            href={`/products/${product.slug}`}
             className="text-left hover:text-store-forest transition-colors"
           >
             {product.name}
-          </button>
+          </Link>
         </h3>
 
         <p className="mt-1 text-xs text-store-muted line-clamp-2 leading-relaxed">

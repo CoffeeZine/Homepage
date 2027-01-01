@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { ProductItem, STORE_CONFIG } from "../../data/storeData";
 import { useCart } from "../../context/CartContext";
 import { fetchStorefrontData } from "../../lib/storefrontFirestore";
@@ -109,7 +110,11 @@ const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
                 key={product.id}
                 className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-store-cream/60 transition-colors"
               >
-                <div className="flex items-center gap-3.5 min-w-0">
+                <Link
+                  href={`/products/${product.slug}`}
+                  onClick={onClose}
+                  className="flex items-center gap-3.5 min-w-0 flex-1 group"
+                >
                   <div
                     className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
                     style={{ backgroundColor: product.surfaceColor }}
@@ -118,7 +123,7 @@ const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
                       packagingType={product.packagingType}
                       accentColor={product.accentColor}
                       brand={product.brand}
-                      alt={product.name}
+                      alt={`${product.brand} ${product.name}`}
                       imageUrl={product.imageUrl}
                       imagePath={product.imagePath}
                       className="w-10 h-10"
@@ -128,11 +133,11 @@ const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-store-forest">
                       {product.brand} · {product.category}
                     </p>
-                    <p className="text-sm font-bold text-store-ink truncate">
+                    <p className="text-sm font-bold text-store-ink group-hover:text-store-forest truncate transition-colors">
                       {product.name}
                     </p>
                   </div>
-                </div>
+                </Link>
 
                 <div className="flex items-center gap-3 shrink-0">
                   <span className="text-sm font-bold text-store-ink">

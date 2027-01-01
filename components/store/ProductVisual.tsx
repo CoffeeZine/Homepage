@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { ProductItem } from "../../data/storeData";
 import { resolveStorageImageUrl } from "../../lib/storageImages";
 import { ProductPackagingArtwork } from "./Icons";
@@ -12,6 +13,7 @@ interface ProductVisualProps {
   alt: string;
   imageUrl?: string;
   imagePath?: string;
+  priority?: boolean;
   className?: string;
 }
 
@@ -22,12 +24,15 @@ const ProductVisual = ({
   alt,
   imageUrl,
   imagePath,
+  priority = false,
   className = "w-32 h-32",
 }: ProductVisualProps) => {
   const [resolvedUrl, setResolvedUrl] = useState<string | null>(
     imageUrl || null
   );
   const [imgFailed, setImgFailed] = useState(false);
+
+  const accessibleAlt = alt.trim() || `${brand} wellness product`;
 
   useEffect(() => {
     let active = true;
@@ -54,23 +59,33 @@ const ProductVisual = ({
 
   if (resolvedUrl && !imgFailed) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={resolvedUrl}
-        alt={alt}
-        onError={() => setImgFailed(true)}
-        className={`${className} object-contain rounded-xl`}
-      />
+      <span className={`relative block shrink-0 ${className}`}>
+        <Image
+          src={resolvedUrl}
+          alt={accessibleAlt}
+          fill
+          sizes="(max-width: 640px) 160px, 240px"
+          priority={priority}
+          onError={() => setImgFailed(true)}
+          className="object-contain rounded-xl"
+        />
+      </span>
     );
   }
 
   return (
-    <ProductPackagingArtwork
-      packagingType={packagingType}
-      accentColor={accentColor}
-      brand={brand}
-      className={className}
-    />
+    <span
+      role="img"
+      aria-label={accessibleAlt}
+      className={`inline-flex items-center justify-center shrink-0 ${className}`}
+    >
+      <ProductPackagingArtwork
+        packagingType={packagingType}
+        accentColor={accentColor}
+        brand={brand}
+        className="w-full h-full"
+      />
+    </span>
   );
 };
 

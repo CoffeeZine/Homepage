@@ -1,10 +1,10 @@
 export const NavLinks = [
   { href: "/", key: "Home", text: "Home" },
   { href: "/#catalog", key: "Catalog", text: "Catalog" },
-  { href: "/#collections", key: "Collections", text: "Collections" },
+  { href: "/collections/sports-nutrition", key: "Sports Nutrition", text: "Sports Nutrition" },
+  { href: "/collections/daily-vitamins", key: "Daily Vitamins", text: "Daily Vitamins" },
   { href: "/#our-story", key: "Our Story", text: "Our Story" },
   { href: "/#reviews", key: "Reviews", text: "Reviews" },
-  { href: "/#newsletter", key: "Contact", text: "Contact" },
 ];
 
 export const footerLinks = [
@@ -12,29 +12,29 @@ export const footerLinks = [
     title: "Shop",
     links: [
       { label: "All Products", href: "/#catalog" },
-      { label: "Sports Nutrition", href: "/#collections" },
-      { label: "Daily Vitamins", href: "/#collections" },
-      { label: "Eco Personal Care", href: "/#collections" },
-      { label: "Bath & Recovery", href: "/#collections" },
+      { label: "Sports Nutrition", href: "/collections/sports-nutrition" },
+      { label: "Daily Vitamins", href: "/collections/daily-vitamins" },
+      { label: "Eco Personal Care", href: "/collections/eco-personal-care" },
+      { label: "Bath & Recovery", href: "/collections/bath-recovery" },
     ],
   },
   {
     title: "Company",
     links: [
       { label: "Our Story", href: "/#our-story" },
+      { label: "Editorial & Formulator Bio", href: "/#author-bio" },
       { label: "Customer Reviews", href: "/#reviews" },
-      { label: "Quality Standards", href: "/#our-story" },
       { label: "Newsletter", href: "/#newsletter" },
-      { label: "Member Login", href: "/login" },
+      { label: "Sitemap", href: "/sitemap.xml" },
     ],
   },
   {
     title: "Customer Care",
     links: [
-      { label: "Shipping Policy", href: "/#trust" },
-      { label: "Returns & Refunds", href: "/#trust" },
-      { label: "Privacy Policy", href: "/#newsletter" },
-      { label: "Terms of Service", href: "/#newsletter" },
+      { label: "Sign In", href: "/login" },
+      { label: "Create Account", href: "/register" },
+      { label: "My Account", href: "/account" },
+      { label: "Shipping & Guarantee", href: "/#trust" },
       { label: "Contact Support", href: "/#newsletter" },
     ],
   },

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { ProductItem, STORE_CONFIG } from "../../data/storeData";
 import { useCart } from "../../context/CartContext";
 import { ArrowRightIcon, BrandLeafIcon, StarIcon } from "./Icons";
@@ -116,14 +117,18 @@ const HeroSection = ({
 
                   <div className="grid grid-cols-2 gap-3 sm:gap-4 items-stretch">
                     {/* Primary Spotlight */}
-                    <div className="rounded-2xl bg-store-sage/70 p-3 sm:p-4 flex flex-col items-center text-center border border-store-forest/10">
+                    <Link
+                      href={`/products/${heroFeatured.slug}`}
+                      className="rounded-2xl bg-store-sage/70 hover:bg-store-sage p-3 sm:p-4 flex flex-col items-center text-center border border-store-forest/10 transition-colors"
+                    >
                       <ProductVisual
                         packagingType={heroFeatured.packagingType}
                         accentColor={heroFeatured.accentColor}
                         brand={heroFeatured.brand}
-                        alt={heroFeatured.name}
+                        alt={`${heroFeatured.brand} ${heroFeatured.name}`}
                         imageUrl={heroFeatured.imageUrl}
                         imagePath={heroFeatured.imagePath}
+                        priority
                         className="w-20 h-20 sm:w-28 sm:h-28"
                       />
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-store-forest mt-2">
@@ -142,18 +147,22 @@ const HeroSection = ({
                           </span>
                         )}
                       </div>
-                    </div>
+                    </Link>
 
                     {/* Secondary Spotlight */}
                     {heroSecondary ? (
-                      <div className="rounded-2xl bg-store-maple-soft/70 p-3 sm:p-4 flex flex-col items-center text-center border border-store-maple/10">
+                      <Link
+                        href={`/products/${heroSecondary.slug}`}
+                        className="rounded-2xl bg-store-maple-soft/70 hover:bg-store-maple-soft p-3 sm:p-4 flex flex-col items-center text-center border border-store-maple/10 transition-colors"
+                      >
                         <ProductVisual
                           packagingType={heroSecondary.packagingType}
                           accentColor={heroSecondary.accentColor}
                           brand={heroSecondary.brand}
-                          alt={heroSecondary.name}
+                          alt={`${heroSecondary.brand} ${heroSecondary.name}`}
                           imageUrl={heroSecondary.imageUrl}
                           imagePath={heroSecondary.imagePath}
+                          priority
                           className="w-20 h-20 sm:w-28 sm:h-28"
                         />
                         <p className="text-[11px] font-semibold uppercase tracking-wider text-store-maple mt-2">
@@ -167,7 +176,7 @@ const HeroSection = ({
                             ${heroSecondary.price.toFixed(2)}
                           </span>
                         </div>
-                      </div>
+                      </Link>
                     ) : (
                       <div className="rounded-2xl bg-store-cream p-3 sm:p-4 flex items-center justify-center text-xs text-store-muted text-center">
                         Add more products in Firestore to feature a bundle duo.

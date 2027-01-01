@@ -4,7 +4,7 @@ import { TrustFeatureIcon } from "./Icons";
 
 const TrustBar = () => {
   return (
-    <section id="trust" className="bg-white border-b border-store-border">
+    <section id="trust" className="scroll-mt-16 bg-white border-b border-store-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {TRUST_ITEMS.map((item) => (

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { StoreCollection } from "../../data/storeData";
 import { ArrowRightIcon } from "./Icons";
 import ProductVisual from "./ProductVisual";
@@ -75,10 +76,9 @@ const CategoryGrid = ({
               const art = iconMapping[col.iconType] || iconMapping.protein;
 
               return (
-                <button
+                <Link
                   key={col.id}
-                  type="button"
-                  onClick={() => handleSelect(col.title)}
+                  href={`/collections/${col.slug}`}
                   className={`group text-left rounded-2xl p-5 border transition-all flex flex-col justify-between ${
                     col.accentBg || "bg-store-cream"
                   } ${
@@ -99,7 +99,7 @@ const CategoryGrid = ({
                       packagingType={art.packaging}
                       accentColor={art.color}
                       brand="SOS"
-                      alt={col.title}
+                      alt={`${col.title} collection`}
                       imageUrl={col.imageUrl}
                       imagePath={col.imagePath}
                       className="w-20 h-20 group-hover:scale-105 transition-transform"
@@ -115,7 +115,7 @@ const CategoryGrid = ({
                       {col.subtitle}
                     </span>
                   </span>
-                </button>
+                </Link>
               );
             })}
           </div>
