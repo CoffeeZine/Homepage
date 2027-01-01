@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { FieldValue } from "firebase-admin/firestore";
 import { PRODUCTS, STORE_CONFIG } from "../../../data/storeData";
 import { getAdminAuth, getAdminDb } from "../../../lib/firebaseAdmin";
 
@@ -49,15 +48,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const adminDb = getAdminDb();
-    const adminAuth = getAdminAuth();
+    const adminDb = await getAdminDb();
 
     // Verify optional Firebase ID Token so userId cannot be spoofed
     let verifiedUserId: string | null = null;
     const authHeader = request.headers.get("authorization") || "";
-    if (authHeader.startsWith("Bearer ") && adminAuth) {
+    if (authHeader.startsWith("Bearer ")) {
+      const adminAuth = await getAdminAuth();
       const token = authHeader.slice(7).trim();
-      if (token) {
+      if (token && adminAuth) {
         try {
           const decoded = await adminAuth.verifyIdToken(token);
           verifiedUserId = decoded.uid;
@@ -165,6 +164,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    const { FieldValue } = await import("firebase-admin/firestore");
     const orderRef = adminDb.collection("orders").doc();
     await orderRef.set({
       orderId: orderRef.id,

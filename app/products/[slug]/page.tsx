@@ -4,8 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PRODUCTS, STORE_CONFIG } from "../../../data/storeData";
 import {
+  SITE_OG_IMAGE_URL,
   absoluteUrl,
   buildProductSchema,
+  truncateMetaDescription,
 } from "../../../lib/seo";
 import { fetchServerStorefrontData } from "../../../lib/storefrontServer";
 import AuthorBio from "../../../components/store/AuthorBio";
@@ -36,11 +38,15 @@ export async function generateMetadata({
   }
 
   const canonicalPath = `/products/${product.slug}`;
+  const ogImage = product.imageUrl
+    ? absoluteUrl(product.imageUrl)
+    : SITE_OG_IMAGE_URL;
+
   return {
     title: `${product.name} — ${product.brand}`,
-    description: `${product.shortDescription} ${product.description}`.slice(
-      0,
-      160
+    description: truncateMetaDescription(
+      `${product.shortDescription} ${product.description}`,
+      155
     ),
     alternates: {
       canonical: canonicalPath,
@@ -50,6 +56,7 @@ export async function generateMetadata({
       description: product.shortDescription,
       url: absoluteUrl(canonicalPath),
       type: "website",
+      images: [{ url: ogImage, alt: `${product.brand} ${product.name}` }],
     },
   };
 }

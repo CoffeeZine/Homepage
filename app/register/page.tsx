@@ -3,7 +3,7 @@ import RegisterClient from "../../components/auth/RegisterClient";
 import Breadcrumb from "../../components/store/Breadcrumb";
 
 export const metadata: Metadata = {
-  title: "Create Account",
+  title: "Create Your Customer Account",
   description:
     "Create a free SOS Company customer account for faster checkout, order history tracking, and verified wellness reviews.",
   alternates: {

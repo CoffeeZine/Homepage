@@ -4,18 +4,25 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://coffeezine-homepage.vercel.app"
 ).replace(/\/+$/, "");
 
+export const SITE_LOGO_URL = `${SITE_URL}/images/logo.webp`;
+export const SITE_OG_IMAGE_URL = `${SITE_URL}/images/og-storefront.webp`;
+
+/**
+ * Store editorial & quality review attribution.
+ * Update name/role/bio here with your real founder or editor profile anytime.
+ */
 export const AUTHOR_PROFILE = {
-  name: "Dr. Claire Bennett, RD",
-  role: "Lead Formulator & Clinical Nutrition Editor",
-  credentials: "Registered Dietitian (RD) · M.Sc. Nutritional Sciences",
-  location: "Toronto, Canada",
-  experience: "12+ years in sports nutrition & botanical formulation",
-  bio: "Dr. Claire Bennett oversees ingredient sourcing, third-party lab testing verification, and evidence-based product guides at SOS Company. Every supplement and personal-care formula listed on our store is audited against transparent dosage standards and purity certificates.",
+  name: "SOS Company Quality & Editorial Team",
+  shortBadge: "SOS",
+  role: "Product Sourcing & Label Verification Team",
+  credentials: "Transparent Label Review · Third-Party Batch Checks",
+  location: "Canada",
+  bio: "Every product description and catalog guide on SOS Company is written and maintained by our in-house store team. We verify full ingredient panels, serving sizes, and third-party lab testing documentation before listing any supplement or personal-care item.",
   specialties: [
-    "Bioavailable Micronutrients",
-    "Clean-Label Sports Nutrition",
-    "Third-Party COA Verification",
-    "Eco-Conscious Formulation",
+    "Transparent Ingredient Panels",
+    "Third-Party Purity Verification",
+    "Bioavailable Daily Nutrition",
+    "Eco-Conscious Packaging",
   ],
   reviewedDate: "2027-01-01",
 };
@@ -27,26 +34,43 @@ export interface BreadcrumbItem {
 
 export function absoluteUrl(path: string): string {
   if (!path || path === "/") return SITE_URL;
+  if (path.startsWith("http://") || path.startsWith("https://")) return path;
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+/**
+ * Cleanly trims meta descriptions on a sentence or word boundary so they never
+ * cut off mid-word in search snippets.
+ */
+export function truncateMetaDescription(text: string, maxLength = 155): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLength) return clean;
+
+  const slice = clean.slice(0, maxLength);
+  const lastPeriod = slice.lastIndexOf(".");
+  if (lastPeriod >= Math.floor(maxLength * 0.55)) {
+    return slice.slice(0, lastPeriod + 1).trim();
+  }
+
+  const lastSpace = slice.lastIndexOf(" ");
+  const cut = lastSpace > 0 ? slice.slice(0, lastSpace) : slice;
+  return `${cut.replace(/[,;:\s-]+$/, "")}.`;
 }
 
 export function buildOrganizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "OnlineStore",
+    "@id": `${SITE_URL}/#organization`,
     name: STORE_CONFIG.brandName,
     url: SITE_URL,
-    logo: absoluteUrl("/icon.svg"),
+    logo: SITE_LOGO_URL,
+    image: SITE_OG_IMAGE_URL,
     description:
       "Clean, third-party tested nutritional supplements, daily vitamins, and eco-conscious personal care delivered directly to your door.",
     email: STORE_CONFIG.supportEmail,
     slogan: STORE_CONFIG.brandTagline,
     areaServed: ["CA", "US"],
-    founder: {
-      "@type": "Person",
-      name: AUTHOR_PROFILE.name,
-      jobTitle: AUTHOR_PROFILE.role,
-    },
   };
 }
 
@@ -54,14 +78,13 @@ export function buildWebsiteSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
     name: STORE_CONFIG.brandName,
     url: SITE_URL,
     description:
       "Clean nutrition, daily vitamins, and eco-conscious everyday wellness storefront.",
     publisher: {
-      "@type": "Organization",
-      name: STORE_CONFIG.brandName,
-      url: SITE_URL,
+      "@id": `${SITE_URL}/#organization`,
     },
   };
 }
@@ -69,19 +92,15 @@ export function buildWebsiteSchema() {
 export function buildAuthorSchema() {
   return {
     "@context": "https://schema.org",
-    "@type": "Person",
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#editorial-team`,
     name: AUTHOR_PROFILE.name,
-    jobTitle: AUTHOR_PROFILE.role,
+    url: `${SITE_URL}/#author-bio`,
+    logo: SITE_LOGO_URL,
     description: AUTHOR_PROFILE.bio,
     knowsAbout: AUTHOR_PROFILE.specialties,
-    worksFor: {
-      "@type": "Organization",
-      name: STORE_CONFIG.brandName,
-      url: SITE_URL,
-    },
-    homeLocation: {
-      "@type": "Place",
-      name: AUTHOR_PROFILE.location,
+    parentOrganization: {
+      "@id": `${SITE_URL}/#organization`,
     },
   };
 }
@@ -100,13 +119,17 @@ export function buildBreadcrumbSchema(items: BreadcrumbItem[]) {
 }
 
 export function buildProductSchema(product: ProductItem) {
+  const productImage = product.imageUrl
+    ? absoluteUrl(product.imageUrl)
+    : SITE_OG_IMAGE_URL;
+
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     description: product.description,
     sku: product.id,
-    image: product.imageUrl || absoluteUrl("/icon.svg"),
+    image: [productImage],
     category: product.category,
     url: absoluteUrl(`/products/${product.slug}`),
     brand: {
@@ -118,6 +141,7 @@ export function buildProductSchema(product: ProductItem) {
       url: absoluteUrl(`/products/${product.slug}`),
       priceCurrency: "USD",
       price: product.price.toFixed(2),
+      priceValidUntil: "2027-12-31",
       availability: "https://schema.org/InStock",
       seller: {
         "@type": "Organization",
@@ -130,11 +154,6 @@ export function buildProductSchema(product: ProductItem) {
       reviewCount: product.reviewCount,
       bestRating: "5",
       worstRating: "1",
-    },
-    author: {
-      "@type": "Person",
-      name: AUTHOR_PROFILE.name,
-      jobTitle: AUTHOR_PROFILE.role,
     },
   };
 }

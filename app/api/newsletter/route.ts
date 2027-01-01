@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "../../../lib/firebaseAdmin";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -17,7 +16,7 @@ export async function POST(request: NextRequest) {
     }
 
     const email = rawEmail.toLowerCase();
-    const adminDb = getAdminDb();
+    const adminDb = await getAdminDb();
 
     if (!adminDb) {
       return NextResponse.json({
@@ -29,6 +28,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    const { FieldValue } = await import("firebase-admin/firestore");
     await adminDb.collection("subscribers").doc(email).set(
       {
         email,

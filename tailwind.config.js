@@ -14,7 +14,7 @@ module.exports = {
         "store-muted": "#5F666D",
         "store-forest": "#1B5E3F",
         "store-forest-dark": "#13462E",
-        "store-maple": "#C85A32",
+        "store-maple": "#A8441F",
         "store-maple-soft": "#FDF1EC",
         "store-border": "#E5E7EB",
       },

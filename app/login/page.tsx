@@ -3,7 +3,7 @@ import LoginClient from "../../components/auth/LoginClient";
 import Breadcrumb from "../../components/store/Breadcrumb";
 
 export const metadata: Metadata = {
-  title: "Sign In",
+  title: "Sign In to Your Wellness Account",
   description:
     "Sign in to your SOS Company account to track wellness orders, save cart items, and leave verified product reviews.",
   alternates: {

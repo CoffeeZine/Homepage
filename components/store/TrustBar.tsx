@@ -16,7 +16,7 @@ const TrustBar = () => {
                 <TrustFeatureIcon type={item.icon} className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-store-ink">{item.title}</h3>
+                <h2 className="text-sm font-bold text-store-ink">{item.title}</h2>
                 <p className="text-xs text-store-muted mt-0.5 leading-relaxed">
                   {item.description}
                 </p>

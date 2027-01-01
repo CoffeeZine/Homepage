@@ -23,7 +23,7 @@ const LOCAL_FALLBACK_BUNDLE: ServerStorefrontBundle = {
 };
 
 export async function fetchServerStorefrontData(): Promise<ServerStorefrontBundle> {
-  const adminDb = getAdminDb();
+  const adminDb = await getAdminDb();
   if (!adminDb) {
     return LOCAL_FALLBACK_BUNDLE;
   }

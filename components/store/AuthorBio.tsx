@@ -17,7 +17,7 @@ const AuthorBio = ({
   if (compact) {
     return (
       <aside
-        aria-label="Formulation and Editorial Review"
+        aria-label="Product Sourcing and Label Verification"
         className="rounded-2xl bg-store-cream border border-store-border p-4 sm:p-5 flex items-start gap-3.5"
       >
         {authorSchema && (
@@ -28,16 +28,16 @@ const AuthorBio = ({
         )}
         <div
           aria-hidden="true"
-          className="w-11 h-11 rounded-full bg-store-forest text-white font-extrabold text-sm flex items-center justify-center shrink-0"
+          className="w-11 h-11 rounded-full bg-store-forest text-white font-extrabold text-xs flex items-center justify-center shrink-0"
         >
-          CB
+          {AUTHOR_PROFILE.shortBadge}
         </div>
         <div className="min-w-0 space-y-1">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-store-forest">
-            Formulation &amp; Ingredient Review
+            Editorial &amp; Quality Review
           </p>
           <p className="text-sm font-bold text-store-ink">
-            Reviewed by {AUTHOR_PROFILE.name}
+            Verified by {AUTHOR_PROFILE.name}
           </p>
           <p className="text-xs text-store-muted">
             {AUTHOR_PROFILE.credentials} · Updated {AUTHOR_PROFILE.reviewedDate}
@@ -46,7 +46,7 @@ const AuthorBio = ({
             href="/#author-bio"
             className="inline-block text-xs font-semibold text-store-forest hover:underline pt-0.5"
           >
-            Read full editorial bio →
+            Read our review standards →
           </Link>
         </div>
       </aside>
@@ -70,15 +70,15 @@ const AuthorBio = ({
           <div className="flex items-center gap-4 md:flex-col md:items-center md:w-44 shrink-0">
             <div
               role="img"
-              aria-label={`Portrait badge for ${AUTHOR_PROFILE.name}`}
-              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-store-forest to-store-forest-dark text-white text-xl sm:text-2xl font-extrabold flex items-center justify-center shadow-sm"
+              aria-label={`Emblem for ${AUTHOR_PROFILE.name}`}
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-store-forest to-store-forest-dark text-white text-lg sm:text-xl font-extrabold flex items-center justify-center shadow-sm"
             >
-              CB
+              {AUTHOR_PROFILE.shortBadge}
             </div>
             <div className="md:text-center">
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-store-sage text-store-forest text-[11px] font-semibold">
                 <CheckIcon className="w-3 h-3" />
-                Verified Editor
+                In-House Review
               </span>
               <p className="text-xs text-store-muted mt-1.5">
                 {AUTHOR_PROFILE.location}
@@ -89,7 +89,7 @@ const AuthorBio = ({
           <div className="flex-1 space-y-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-store-forest">
-                Editorial &amp; Formulation Standards
+                Editorial &amp; Sourcing Standards
               </p>
               <h2
                 id="author-bio-heading"
@@ -118,7 +118,7 @@ const AuthorBio = ({
             </div>
 
             <p className="text-xs text-store-muted pt-2 border-t border-store-border">
-              {AUTHOR_PROFILE.experience} · Last clinical review:{" "}
+              Catalog &amp; ingredient standard review:{" "}
               <time dateTime={AUTHOR_PROFILE.reviewedDate}>
                 {AUTHOR_PROFILE.reviewedDate}
               </time>

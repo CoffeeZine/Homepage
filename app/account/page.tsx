@@ -3,7 +3,7 @@ import AccountClient from "../../components/auth/AccountClient";
 import Breadcrumb from "../../components/store/Breadcrumb";
 
 export const metadata: Metadata = {
-  title: "Customer Account",
+  title: "Customer Account & Order History",
   description:
     "Manage your SOS Company customer profile, check your shopping bag, and review your wellness order history.",
   alternates: {

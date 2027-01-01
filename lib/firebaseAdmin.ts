@@ -1,15 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import {
-  App,
-  applicationDefault,
-  cert,
-  getApp,
-  getApps,
-  initializeApp,
-} from "firebase-admin/app";
-import { Auth, getAuth } from "firebase-admin/auth";
-import { Firestore, getFirestore } from "firebase-admin/firestore";
+import type { App } from "firebase-admin/app";
+import type { Auth } from "firebase-admin/auth";
+import type { Firestore } from "firebase-admin/firestore";
 
 const projectId =
   process.env.FIREBASE_PROJECT_ID ||
@@ -24,16 +17,28 @@ const hasLocalServiceAccount = fs.existsSync(localServiceAccountPath);
 export const isFirebaseAdminConfigured = Boolean(
   serviceAccountJson ||
     (projectId && clientEmail && privateKey) ||
-    process.env.GOOGLE_APPLICATION_CREDENTIALS ||
+    (process.env.GOOGLE_APPLICATION_CREDENTIALS && projectId) ||
     hasLocalServiceAccount
 );
 
-function getAdminApp(): App | null {
-  if (getApps().length > 0) {
-    return getApp();
+async function getAdminApp(): Promise<App | null> {
+  if (!isFirebaseAdminConfigured) {
+    return null;
   }
 
   try {
+    const {
+      applicationDefault,
+      cert,
+      getApp,
+      getApps,
+      initializeApp,
+    } = await import("firebase-admin/app");
+
+    if (getApps().length > 0) {
+      return getApp();
+    }
+
     if (serviceAccountJson) {
       const parsed = JSON.parse(serviceAccountJson);
       return initializeApp({
@@ -76,14 +81,16 @@ function getAdminApp(): App | null {
   }
 }
 
-export function getAdminDb(): Firestore | null {
-  const app = getAdminApp();
+export async function getAdminDb(): Promise<Firestore | null> {
+  const app = await getAdminApp();
   if (!app) return null;
+  const { getFirestore } = await import("firebase-admin/firestore");
   return getFirestore(app);
 }
 
-export function getAdminAuth(): Auth | null {
-  const app = getAdminApp();
+export async function getAdminAuth(): Promise<Auth | null> {
+  const app = await getAdminApp();
   if (!app) return null;
+  const { getAuth } = await import("firebase-admin/auth");
   return getAuth(app);
 }

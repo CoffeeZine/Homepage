@@ -74,7 +74,7 @@ const BrandStory = () => {
                     <CheckIcon className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-store-ink">{val.title}</h4>
+                    <h3 className="text-sm font-bold text-store-ink">{val.title}</h3>
                     <p className="text-xs sm:text-sm text-store-muted mt-0.5">
                       {val.detail}
                     </p>

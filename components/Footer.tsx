@@ -41,9 +41,9 @@ const Footer = () => (
         <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
           {footerLinks.map((column) => (
             <div key={column.title} className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-white/90">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-white/90">
                 {column.title}
-              </h4>
+              </h2>
               <ul className="space-y-2 text-sm text-white/70">
                 {column.links.map((item) => (
                   <li key={item.label}>

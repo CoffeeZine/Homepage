@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import AuthorBio from "../components/store/AuthorBio";
 import StorefrontHome from "../components/store/StorefrontHome";
 import {
+  SITE_OG_IMAGE_URL,
   SITE_URL,
   buildOrganizationSchema,
   buildWebsiteSchema,
@@ -25,6 +26,14 @@ export const metadata: Metadata = {
       "Shop third-party tested supplements, sports nutrition, eco personal care, and bath & recovery essentials.",
     url: SITE_URL,
     type: "website",
+    images: [
+      {
+        url: SITE_OG_IMAGE_URL,
+        width: 1200,
+        height: 630,
+        alt: "SOS Company Clean Nutrition and Everyday Wellness Storefront",
+      },
+    ],
   },
 };
 

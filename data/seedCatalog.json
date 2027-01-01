@@ -18,7 +18,7 @@
       "subtitle": "Targeted immunity, focus & metabolic support",
       "itemCount": 38,
       "accentBg": "bg-[#FDF1EC]",
-      "accentText": "text-[#C85A32]",
+      "accentText": "text-[#A8441F]",
       "iconType": "vitamins",
       "sortOrder": 2
     },
@@ -60,12 +60,21 @@
       "badge": "Best Seller",
       "shortDescription": "27g clean protein per scoop with zero artificial sweeteners.",
       "description": "Cold-filtered whey protein isolate sourced for easy digestion and rapid post-workout recovery. Sweetened naturally with organic stevia leaf and real vanilla or cacao.",
-      "variants": ["Vanilla Bean · 900g", "Dutch Cocoa · 900g", "Unflavored · 900g"],
-      "highlights": ["27g Protein / Serving", "Zero Artificial Flavors", "Gluten-Free"],
+      "variants": [
+        "Vanilla Bean · 900g",
+        "Dutch Cocoa · 900g",
+        "Unflavored · 900g"
+      ],
+      "highlights": [
+        "27g Protein / Serving",
+        "Zero Artificial Flavors",
+        "Gluten-Free"
+      ],
       "packagingType": "tub",
       "accentColor": "#1B5E3F",
       "surfaceColor": "#EEF4F0",
-      "featuredOrder": 1
+      "featuredOrder": 1,
+      "imageUrl": "/images/products/natural-grass-fed-whey.webp"
     },
     {
       "id": "prod-2",
@@ -80,12 +89,20 @@
       "badge": "Best Seller",
       "shortDescription": "Ultra-pure 5g micronized creatine for strength & cellular energy.",
       "description": "Pharmaceutical-grade micronized creatine monohydrate that dissolves effortlessly in water or smoothies with no grit or fillers.",
-      "variants": ["Unflavored · 500g", "Unflavored · 300g"],
-      "highlights": ["5g Pure Creatine", "Vegan Friendly", "Third-Party Tested"],
+      "variants": [
+        "Unflavored · 500g",
+        "Unflavored · 300g"
+      ],
+      "highlights": [
+        "5g Pure Creatine",
+        "Vegan Friendly",
+        "Third-Party Tested"
+      ],
       "packagingType": "tub",
       "accentColor": "#13462E",
       "surfaceColor": "#EAF2EE",
-      "featuredOrder": 2
+      "featuredOrder": 2,
+      "imageUrl": "/images/products/micronized-creatine-monohydrate.webp"
     },
     {
       "id": "prod-3",
@@ -101,12 +118,20 @@
       "badge": "Save 15%",
       "shortDescription": "2:1:1 fermented BCAAs paired with sea-mineral electrolytes.",
       "description": "Refreshing intra-workout hydration blend crafted with fermented plant amino acids, magnesium, potassium, and real fruit extracts.",
-      "variants": ["Maple Citrus · 360g", "Wild Berry · 360g"],
-      "highlights": ["5g Fermented BCAAs", "Zero Sugar", "Clean Hydration"],
+      "variants": [
+        "Maple Citrus · 360g",
+        "Wild Berry · 360g"
+      ],
+      "highlights": [
+        "5g Fermented BCAAs",
+        "Zero Sugar",
+        "Clean Hydration"
+      ],
       "packagingType": "pouch",
-      "accentColor": "#C85A32",
+      "accentColor": "#A8441F",
       "surfaceColor": "#FDF1EC",
-      "featuredOrder": 3
+      "featuredOrder": 3,
+      "imageUrl": "/images/products/plant-clear-electrolyte-bcaa.webp"
     },
     {
       "id": "prod-4",
@@ -121,12 +146,20 @@
       "badge": "New",
       "shortDescription": "Methylated B vitamins for steady daily focus and metabolism.",
       "description": "Formulated with bioavailable methylated B12 and folate so your body absorbs nutrients efficiently without jittery caffeine crashes.",
-      "variants": ["60 Veg Caps", "120 Veg Caps"],
-      "highlights": ["Methylated Forms", "Non-GMO", "60-Day Supply"],
+      "variants": [
+        "60 Veg Caps",
+        "120 Veg Caps"
+      ],
+      "highlights": [
+        "Methylated Forms",
+        "Non-GMO",
+        "60-Day Supply"
+      ],
       "packagingType": "bottle",
-      "accentColor": "#C85A32",
+      "accentColor": "#A8441F",
       "surfaceColor": "#FDF1EC",
-      "featuredOrder": 4
+      "featuredOrder": 4,
+      "imageUrl": "/images/products/active-b-complex-capsules.webp"
     },
     {
       "id": "prod-5",
@@ -141,12 +174,20 @@
       "reviewCount": 64,
       "shortDescription": "Standardized botanical extract supporting metabolic wellness.",
       "description": "High-potency barberry root berberine paired with organic Ceylon cinnamon for balanced daily metabolic and digestive support.",
-      "variants": ["60 Veg Caps", "90 Veg Caps"],
-      "highlights": ["500mg Standardized", "Organic Cinnamon", "Vegan Capsules"],
+      "variants": [
+        "60 Veg Caps",
+        "90 Veg Caps"
+      ],
+      "highlights": [
+        "500mg Standardized",
+        "Organic Cinnamon",
+        "Vegan Capsules"
+      ],
       "packagingType": "bottle",
       "accentColor": "#9E4726",
       "surfaceColor": "#FBF3EE",
-      "featuredOrder": 5
+      "featuredOrder": 5,
+      "imageUrl": "/images/products/berberine-metabolic-balance.webp"
     },
     {
       "id": "prod-6",
@@ -161,12 +202,20 @@
       "badge": "Best Seller",
       "shortDescription": "Organic MCT oil suspension for bone and immune resilience.",
       "description": "Synergistic 1000 IU Vitamin D3 and MK-7 Vitamin K2 in cold-pressed organic coconut MCT oil for optimal absorption year-round.",
-      "variants": ["30 mL Dropper", "60 mL Family Size"],
-      "highlights": ["MCT Base", "300+ Servings", "Clean Label"],
+      "variants": [
+        "30 mL Dropper",
+        "60 mL Family Size"
+      ],
+      "highlights": [
+        "MCT Base",
+        "300+ Servings",
+        "Clean Label"
+      ],
       "packagingType": "bottle",
       "accentColor": "#1B5E3F",
       "surfaceColor": "#EEF4F0",
-      "featuredOrder": 6
+      "featuredOrder": 6,
+      "imageUrl": "/images/products/d3-k2-daily-immunity.webp"
     },
     {
       "id": "prod-7",
@@ -181,12 +230,20 @@
       "badge": "Eco Pick",
       "shortDescription": "Plastic-free enamel-strengthening mint tablets in refill jar.",
       "description": "Chew, brush, and smile cleanly. Formulated with gentle mineral hydroxyapatite and peppermint oil in a reusable glass apothecary jar.",
-      "variants": ["Peppermint · 120 Tabs", "Spearmint · 120 Tabs"],
-      "highlights": ["Plastic-Free Jar", "Travel Ready", "SLS-Free"],
+      "variants": [
+        "Peppermint · 120 Tabs",
+        "Spearmint · 120 Tabs"
+      ],
+      "highlights": [
+        "Plastic-Free Jar",
+        "Travel Ready",
+        "SLS-Free"
+      ],
       "packagingType": "jar",
       "accentColor": "#1E4E79",
       "surfaceColor": "#EFF5FA",
-      "featuredOrder": 7
+      "featuredOrder": 7,
+      "imageUrl": "/images/products/mineral-toothpaste-tablets.webp"
     },
     {
       "id": "prod-8",
@@ -201,12 +258,20 @@
       "badge": "Eco Pick",
       "shortDescription": "Reef-safe non-nano zinc oxide with botanical hydration.",
       "description": "Lightweight mineral sun protection infused with soothing chamomile and squalane that blends transparently without heavy white cast.",
-      "variants": ["Unscented · 90 mL", "Light Tint · 90 mL"],
-      "highlights": ["Non-Nano Zinc", "Reef Safe", "Fragrance-Free"],
+      "variants": [
+        "Unscented · 90 mL",
+        "Light Tint · 90 mL"
+      ],
+      "highlights": [
+        "Non-Nano Zinc",
+        "Reef Safe",
+        "Fragrance-Free"
+      ],
       "packagingType": "pouch",
       "accentColor": "#25638B",
       "surfaceColor": "#EFF5FA",
-      "featuredOrder": 8
+      "featuredOrder": 8,
+      "imageUrl": "/images/products/mineral-daily-sunscreen-spf30.webp"
     },
     {
       "id": "prod-9",
@@ -221,12 +286,20 @@
       "badge": "New",
       "shortDescription": "Dead Sea magnesium flakes with pure steam-distilled oils.",
       "description": "Unwind sore muscles after training or long workdays with mineral-rich magnesium chloride flakes, Pacific sea salt, and crisp cedarwood.",
-      "variants": ["Eucalyptus Cedar · 500g", "Lavender Oat · 500g"],
-      "highlights": ["Pure Magnesium", "Essential Oils", "Cruelty-Free"],
+      "variants": [
+        "Eucalyptus Cedar · 500g",
+        "Lavender Oat · 500g"
+      ],
+      "highlights": [
+        "Pure Magnesium",
+        "Essential Oils",
+        "Cruelty-Free"
+      ],
       "packagingType": "pouch",
       "accentColor": "#5B3A82",
       "surfaceColor": "#F5F1FA",
-      "featuredOrder": 9
+      "featuredOrder": 9,
+      "imageUrl": "/images/products/eucalyptus-magnesium-bath-soak.webp"
     },
     {
       "id": "prod-10",
@@ -242,12 +315,20 @@
       "badge": "Save 15%",
       "shortDescription": "Small-batch shea butter and colloidal oat cleansing bars.",
       "description": "Hand-poured in small batches using organic shea butter, olive oil, and calming botanical clays for rich, moisture-locking lather.",
-      "variants": ["Forest & Clay Trio", "Citrus & Oat Trio"],
-      "highlights": ["Small Batch", "100% Plant Oils", "Compostable Wrap"],
+      "variants": [
+        "Forest & Clay Trio",
+        "Citrus & Oat Trio"
+      ],
+      "highlights": [
+        "Small Batch",
+        "100% Plant Oils",
+        "Compostable Wrap"
+      ],
       "packagingType": "bar",
       "accentColor": "#5B3A82",
       "surfaceColor": "#F5F1FA",
-      "featuredOrder": 10
+      "featuredOrder": 10,
+      "imageUrl": "/images/products/botanical-oat-shea-soap-bar.webp"
     }
   ],
   "reviews": [

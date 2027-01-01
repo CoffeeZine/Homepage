@@ -3,6 +3,9 @@ const nextConfig = {
   reactStrictMode: true,
   swcMinify: true,
   compress: true,
+  experimental: {
+    serverComponentsExternalPackages: ["firebase-admin"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

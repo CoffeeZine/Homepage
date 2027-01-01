@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { COLLECTIONS, STORE_CONFIG } from "../../../data/storeData";
 import {
+  SITE_OG_IMAGE_URL,
   absoluteUrl,
   buildCollectionSchema,
 } from "../../../lib/seo";
@@ -45,6 +46,14 @@ export async function generateMetadata({
       description: collection.subtitle,
       url: absoluteUrl(canonicalPath),
       type: "website",
+      images: [
+        {
+          url: SITE_OG_IMAGE_URL,
+          width: 1200,
+          height: 630,
+          alt: `${collection.title} — ${STORE_CONFIG.brandName}`,
+        },
+      ],
     },
   };
 }
