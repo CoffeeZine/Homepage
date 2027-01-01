@@ -42,8 +42,13 @@ export async function generateMetadata({
     ? absoluteUrl(product.imageUrl)
     : SITE_OG_IMAGE_URL;
 
+  const productTitle =
+    `${product.name} — ${product.brand}`.length <= 46
+      ? `${product.name} — ${product.brand}`
+      : product.name;
+
   return {
-    title: `${product.name} — ${product.brand}`,
+    title: productTitle,
     description: truncateMetaDescription(
       `${product.shortDescription} ${product.description}`,
       155
